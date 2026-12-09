@@ -19,7 +19,12 @@ YERLER = ['İZMİR', 'MANİSA', 'AYDIN', 'DENİZLİ', 'KONYA', 'VAN', 'DİYARBAK
 
 SINIFLAR = {'9A': {'baslik': 'AMP - 9. Sınıf / A Şubesi SAĞLIK HİZMETLERİ ALANI 2026-2027 I. Dönem', 'bas_no': 901},
             '10B': {'baslik': 'AMP - 10. Sınıf / B Şubesi HASTA VE YAŞLI HİZMETLERİ ALANI 2026-2027 I. Dönem', 'bas_no': 1001},
-            'AL': {'baslik': '11. Sınıf / C Şubesi 2026-2027 I. Dönem', 'bas_no': 1101}}
+            'AL': {'baslik': '11. Sınıf / C Şubesi 2026-2027 I. Dönem', 'bas_no': 1101},
+            # aynı harfli şubeler (Ertan 09.12.2026: "biri AMP, öteki sınavlı ATP"); başlıkların biçimi gerçek e-Okul raporlarından
+            'MF': {'baslik': 'AMP - 9. Sınıf / A Şubesi MUHASEBE VE FİNANSMAN ALANI 2026-2027 I. Dönem', 'bas_no': 2001},
+            'MFS': {'baslik': 'ATP - 9. Sınıf / A Şubesi (MUHASEBE VE FİNANSMAN ALANI (SINAVLI)) 2026-2027 I. Dönem', 'bas_no': 2101},
+            'BTA': {'baslik': 'AMP - 10. Sınıf / B Şubesi BİLİŞİM TEKNOLOJİLERİ ALANI 2026-2027 I. Dönem', 'bas_no': 2201},
+            'BTT': {'baslik': 'ATP - 10. Sınıf / B Şubesi BİLİŞİM TEKNOLOJİLERİ ALANI 2026-2027 I. Dönem', 'bas_no': 2301}}
 
 
 def tc_uret(r):
@@ -124,6 +129,15 @@ def uret(klasor, fotograf=True):
     genel_liste(a, '9A', 10, fotograf, bos_foto=(905,)); genel_liste(b, '10B', 8, fotograf); genel_liste(c, 'AL', 6, fotograf)
     kimlik_listesi(k, ('9A', '10B'))
     return {'9A': a, '10B': b, 'AL': c, 'kimlik': k}
+
+
+def ayni_harf(klasor, fotograf=False):
+    """Aynı harfli şubeler: 9/A muhasebe (AMP) ve 9/A muhasebe sınavlı (ATP; alan ayraç içinde, iç ayraçlı), 10/B bilişim AMP ve ATP
+    (alan da aynı, yalnız program farklı). Her biri 6 öğrenci."""
+    os.makedirs(klasor, exist_ok=True); out = {}
+    for k in ('MF', 'MFS', 'BTA', 'BTT'):
+        out[k] = os.path.join(klasor, k.lower() + '.pdf'); genel_liste(out[k], k, 6, fotograf)
+    return out
 
 
 if __name__ == '__main__':

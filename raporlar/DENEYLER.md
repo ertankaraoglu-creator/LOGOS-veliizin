@@ -17,6 +17,28 @@ Tarih, komut, süre, sonuç, öğrenilen. Gerçek veriyle yapılanlar yalnız sa
 - Sonuç: `eokul.oku` üçünü de 'genel', kimlik listesini 'kimlik' tanıdı; bütün alanlar beklenenle aynı; boş bırakılan fotoğraf None.
 - Öğrenilen: gerçek düzeni taklit için çerçeve dikdörtgeni şart (`_bloklar` önce dikdörtgenlere bakıyor).
 
+## D9 - 09.12.2026 - Aynı harfli şubeler karışıyordu (uydurma okul; Ertan: "biri AMP, öteki sınavlı ATP")
+- Bulgu: Ertan'ın arkadaşı Veli İzin'in bu okulun PDF'lerini okuduğunu söylemişti (LOGOS Disiplin 1.7.2 aynı okulun sınıf listesini hiç
+  okuyamıyordu, Disiplin D40). Okuma doğru, birleştirme yanlış: `python3 - <<…eokul_ornek + E.birlestir…` (1 sn) iki 9/A (AMP "MUHASEBE VE
+  FİNANSMAN ALANI", ATP "… ALANI (SINAVLI)") tek anahtara (`9/A MUHASEBE VE FİNANSMAN`) düştü; ikinci listenin yazılması ilkinin 8 öğrencisini
+  'ayrıldı' yaptı (16 öğrenciden 8'i aktif). Uyarı çıkmadı (onay eşiği 10 ayrılan), ve arama 'ayrıldı' öğrencileri göstermediği için o şubenin
+  öğrencileri dilekçe ekranında bulunamıyordu. "(SINAVLI)" dal sanılıyordu (`dal: '(SINAVLI)'`); alan ayraç içinde yazılırsa alan
+  "(MUHASEBE VE FİNANSMAN" oluyordu.
+- Düzeltme: alanın eki ayrı (`ek`), anahtara girer; yalnız programı farklı şubeler programla ayrılır (aynı aktarmada ve ayrı günlerdeki
+  aktarmalarda); 1.0.x'in yazdığı karışık kayıt yeniden aktarmada bugünkü biçime geçer. Sınama: `eokul_sina.AyniHarfSina` (6),
+  `api_sina.AyniHarfApi` (kasaya yazma, eski şubenin silinmesi, elle fotoğraf, dilekçede "10/B (ATP)").
+- Öğrenilen: okumanın doğru çıkması yetmez; her rapor kendi başına doğruyken iki raporun birleşmesi bozulabiliyor. Sınama birleştirmeyi de
+  kapsamalı (eskisi yalnız farklı harfli şubelerle sınıyordu).
+
+## D10 - 09.12.2026 - Görsel tarama (ui_duman ekran görüntüleri, 1360 × 860)
+- Bulunanlar: bildirimler ekranın ortasında üst üste yığılıp alt çubuktaki "Kaydet ve yazdır"ı örtüyordu; yan yana kartların ikincisi ve
+  üçüncüsü 12 px aşağıdaydı (`.kart + .kart { margin-top }` ızgarada da işliyordu); "ayrılanları da göster" kutusu yazısından ~90 px uzaktı
+  (`.araclar input { min-width:160px }` onay kutusuna da uyuyordu); alt çubukta "Gün seçilmedi · Takvimden en az bir izin günü seçin." dar
+  sütunda beş satıra kırılıyordu.
+- Düzeltme: bildirimler sağ altta; ızgaradaki kartlara üst boşluk yok; onay kutusu 18 px; alt çubuk iki satır (özet; düğmeler), eksik bilgi
+  uyarısı kendi satırında. Kart dili Disiplin'den (renk şeridi, simge), sayı kutuları simgeli, dilekçe ekranında bugün / bu ay / bu yıl.
+- Öğrenilen: Playwright'ın hızı bildirimleri biriktiriyor; gerçek kullanımda da art arda üç işlemde aynı yığılma oluyor, ortada durmamalı.
+
 ## D8 - 04.11.2026 - Yazdırma: kağıt yatay çıkıyor (Ertan'ın okulu)
 - Bulgu (Ertan 09:53): "Kaydet ve yazdır" dilekçeyi ve öğrenci belgesini doğrudan yazıcıya gönderiyor, kağıt **A4 yatay** çıkıyor. PDF A4 dikey
   (ReportLab `pagesize=A4`); `os.startfile(yol, 'print')` PDF'i okuyucunun "Yazdır" eylemine veriyor, okuyucu yazıcının varsayılan ayarıyla

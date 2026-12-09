@@ -24,6 +24,7 @@ KULLANILMAYAN = {'sube': 'Sınıf listesinde veli ve doğum bilgisi yok; Genel �
 TARIH = re.compile(r'^(\d{2})/(\d{2})/(\d{4})$')
 SUBE_BASLIK = re.compile(r'^(?:(?P<prog>[A-ZÇĞİÖŞÜ]{2,6})\s*-\s*)?(?P<sev>\d{1,2})\.\s*Sınıf\s*/\s*(?P<sube>[A-ZÇĞİÖŞÜ0-9]{1,3})\s*Şubesi'
                          r'\s*(?P<alan>.*?)\s*(?P<y1>\d{4})\s*-\s*(?P<y2>\d{4})\s*(?P<donem>I{1,3})\.\s*Dönem\s*$')
+ALAN_EK = re.compile(r'^(?P<ana>.*?)\s*\((?P<ek>[^()]*)\)\s*$')     # 'MUHASEBE VE FİNANSMAN ALANI (SINAVLI)'
 PROGRAM = {'AMP': 'Anadolu Meslek Programı', 'ATP': 'Anadolu Teknik Programı', 'AL': 'Anadolu Lisesi'}
 KIMLIK_ETIKET = [('no', 'Öğrenci Numarası'), ('tc', 'T.C. Kimlik No'), ('sinif', 'Sınıfı/Şubesi'), ('adsoyad', 'Adı Soyadı'),
                  ('baba', 'Baba Adı'), ('anne', 'Anne Adı'), ('cinsiyet', 'Cinsiyeti'), ('dogum', 'Doğum Tarihi')]
@@ -115,37 +116,101 @@ def _etiket(satir, *sozcukler):
 
 
 # ------------------------------------------------------------------ başlık
+def _dis_ayrac(s):
+    """'(MUHASEBE VE FİNANSMAN ALANI (SINAVLI))' → 'MUHASEBE VE FİNANSMAN ALANI (SINAVLI)': alanın tamamını saran ayraç atılır
+    (e-Okul'un sınıf listesi alanı ayraç içinde yazar; genel listede de görülürse okunsun)."""
+    s = _duz(s)
+    if not (s.startswith('(') and s.endswith(')')): return s
+    d = 0
+    for i, ch in enumerate(s):
+        d += (ch == '(') - (ch == ')')
+        if d == 0 and i < len(s) - 1: return s                     # ilk ayraç sonda değil, ortada kapanıyor
+    return _duz(s[1:-1])
+
+
+def alan_parca(alan):
+    """'MUHASEBE VE FİNANSMAN ALANI (SINAVLI)' → ('MUHASEBE VE FİNANSMAN ALANI', 'SINAVLI'); sonda ayraç yoksa (alan, '')."""
+    a = _duz(alan); m = ALAN_EK.match(a)
+    return (m.group('ana'), _duz(m.group('ek'))) if m and m.group('ana') else (a, '')
+
+
 def baslik_coz(metin):
-    """'AMP - 9. Sınıf / A Şubesi SAĞLIK HİZMETLERİ ALANI 2026-2027 I. Dönem' → sınıf bilgisi ya da None."""
+    """'AMP - 9. Sınıf / A Şubesi SAĞLIK HİZMETLERİ ALANI 2026-2027 I. Dönem' → sınıf bilgisi ya da None.
+    Alanın sonundaki ayraç ('… ALANI (SINAVLI)') dal değil, alanın ekidir ('ek'): aynı harfli iki şubeyi ayırır."""
     m = SUBE_BASLIK.match(_duz(metin))
     if not m: return None
-    alan_metni = buyuk(m.group('alan')); alan = dal = ''
+    alan_metni, ek = alan_parca(_dis_ayrac(buyuk(m.group('alan')))); alan = dal = ''
     if alan_metni:
         i = alan_metni.find('ALANI')
         if i >= 0:
-            alan = _duz(alan_metni[:i]); kalan = _duz(alan_metni[i + 5:]).lstrip('-/,: ')
+            alan = _duz(alan_metni[:i]); kalan = _duz(alan_metni[i + 5:])
+            a = re.match(r'^\(([^()]*)\)\s*', kalan)                    # 'X ALANI (SINAVLI) - Y DALI'
+            if a: ek = ek or _duz(a.group(1)); kalan = kalan[a.end():]
+            kalan = kalan.lstrip('-/,: ')
             j = kalan.find('DALI'); dal = _duz(kalan[:j] if j >= 0 else kalan)
         else: alan = alan_metni
     sev, sube = int(m.group('sev')), m.group('sube')
     return {'program': m.group('prog') or '', 'program_ad': PROGRAM.get(m.group('prog') or '', ''), 'seviye': sev, 'sube': sube,
-            'sinif': f'{sev}/{sube}', 'alan': alan, 'dal': dal, 'yil': f"{m.group('y1')}-{m.group('y2')}", 'donem': len(m.group('donem'))}
+            'sinif': f'{sev}/{sube}', 'alan': alan, 'dal': dal, 'ek': ek, 'yil': f"{m.group('y1')}-{m.group('y2')}", 'donem': len(m.group('donem'))}
 
 
 def sinif_anahtari(b):
-    """Meslek lisesinde aynı adlı iki şube olabilir (9/A Sağlık, 9/A Hasta ve Yaşlı): anahtar şube + alan (Disiplin'deki gibi)."""
-    return f"{b['sinif']} {b['alan']}".strip()
+    """Meslek lisesinde aynı adlı iki şube olabilir (9/A Sağlık, 9/A Hasta ve Yaşlı): anahtar şube + alan (Disiplin'deki gibi);
+    alanın eki de ('9/A MUHASEBE VE FİNANSMAN (SINAVLI)'). Yalnız programı farklı iki şubeye program_ayir program ekler."""
+    return f"{b['sinif']} {b['alan']}".strip() + (f" ({b['ek']})" if b.get('ek') else '')
 
 
 def alan_kisa(alan):
     """'HASTA VE YAŞLI HİZMETLERİ' → 'HYH' (ekranda '9A-HYH'; LOGOS'taki kısa yazım)."""
-    k = [p for p in buyuk(alan).replace('-', ' ').split() if p not in ('VE', 'İLE', 'ALANI')]
+    k = [p for p in buyuk(alan_parca(alan)[0]).replace('-', ' ').split() if p not in ('VE', 'İLE', 'ALANI') and p[0].isalnum()]
     return ''.join(p[0] for p in k)[:5]
 
 
 def sinif_kisa(sinif, alan=''):
     """'9/A' + alan → '9A-HYH'; alan yoksa '9A'."""
     s = sinif.replace('/', '')
-    return f'{s}-{alan_kisa(alan)}' if alan else s
+    return f'{s}-{alan_kisa(alan)}' if alan_kisa(alan) else s
+
+
+# Aynı harfli şubeler (09.12.2026, Ertan: "bazı okullarda birden fazla A şubesi olabiliyor; biri AMP, öteki sınavlı ATP"; LOGOS
+# Disiplin 1.7.3'teki kural): şube alanıyla ayrılır ('9A-HYH', '9A-SH'), alanın eki ('SINAVLI') ve yalnız programı farklı iki şubenin
+# programı ('program_ayirt') ada eklenir. Ekranda sube_kisa, belgede sinif_metni + alan_metni; arayüz bu adları Python'dan alır.
+def _ekler(c):
+    ek = c.get('ek')
+    return [x for x in (kucuk(ek) if ek else None, c.get('program') if c.get('program_ayirt') else None) if x]
+
+
+def sube_kisa(c):
+    """Ekranda: '9A-HYH', '9A-MF (sınavlı)', '9A-MF (ATP)', alanı yoksa '9A'."""
+    if not c: return ''
+    ek = _ekler(c)
+    return sinif_kisa(c.get('sinif') or '', c.get('alan') or '') + (f" ({', '.join(ek)})" if ek else '')
+
+
+def sinif_metni(c):
+    """Dilekçede sınıf: '9/A', programı ayırt eden şubede '9/A (ATP)'."""
+    if not c: return ''
+    return (c.get('sinif') or '') + (f" ({c['program']})" if c.get('program_ayirt') and c.get('program') else '')
+
+
+def alan_metni(c, dal=None):
+    """Dilekçede ve öğrenci kartında alan: 'Muhasebe ve Finansman (sınavlı)', 'Sağlık Hizmetleri / Hemşire Yardımcılığı'; yoksa ''."""
+    if not c: return ''
+    def ad(x): return baslik_harf(x).replace(' Ve ', ' ve ').replace(' İle ', ' ile ')
+    dal = dal if dal is not None else c.get('dal')
+    m = ad(c.get('alan') or '') + (f' / {ad(dal)}' if dal else '')
+    return m + (f" ({kucuk(c['ek'])})" if m and c.get('ek') else '')
+
+
+def program_ayir(siniflar):
+    """Düzeyi, harfi ve alanı aynı, yalnız programı farklı şubeler ('AMP - 9. Sınıf / A', 'ATP - 9. Sınıf / A') aynı anahtara düşmesin:
+    anahtarlarına program eklenir ('9/A … (ATP)'), adlarında program görünür ('program_ayirt'). Yerinde değiştirir."""
+    grup = {}
+    for c in siniflar: grup.setdefault(c['anahtar'], []).append(c)
+    for k, L in grup.items():
+        if len({c.get('program') or '' for c in L}) < 2: continue
+        for c in L:
+            c['anahtar'] = f"{k} ({c.get('program') or '-'})"; c['program_ayirt'] = True; c['kisa'] = sube_kisa(c)
 
 
 def okul_coz(metin):
@@ -289,48 +354,85 @@ def tc_denetle(tc):
 
 
 # ------------------------------------------------------------------ birleştirme
-def birlestir(mevcut, raporlar, yil=None):
+def _sinif_kaydi(b):
+    return {'anahtar': sinif_anahtari(b), 'sinif': b['sinif'], 'seviye': b['seviye'], 'sube': b['sube'], 'alan': b['alan'], 'dal': b['dal'],
+            'ek': b.get('ek') or '', 'program': b['program'], 'program_ad': b['program_ad'], 'kisa': '', 'sayi': 0}
+
+
+def _eski_bicim(c):
+    """1.0.x'in yazdığı şube kaydını bugünkü biçime çevirir (kopya döner): alanın eki dal sanılmıştı ('dal': '(SINAVLI)'), alanı saran
+    ayraç alana katılmıştı ('(MUHASEBE VE FİNANSMAN'). Anahtar yeniden kurulur; öteki kayıtlar olduğu gibi döner."""
+    alan = _duz(c.get('alan')); dal = _duz(c.get('dal'))
+    if c.get('program_ayirt') or not (alan.startswith('(') or dal.startswith(('(', ')'))): return c
+    y = dict(c, alan=_duz(alan.lstrip('(')))
+    if dal.startswith(('(', ')')): y['ek'] = _duz(c.get('ek')) or _duz(dal.strip('() ')); y['dal'] = ''
+    y['anahtar'] = sinif_anahtari(y); y['kisa'] = sube_kisa(y)
+    return y
+
+
+def birlestir(mevcut, raporlar, yil=None, mevcut_siniflar=None):
     """Okunan raporları kasadaki öğrenci listesiyle birleştirir; (öğrenciler, sınıflar, özet) döner, hiçbir şeyi yerinde değiştirmez.
     Kural: okul numarası aynı ve adı uyuşan öğrenci güncellenir (e-Okul'dan gelen alanlar); elle girilen alanlar (tc, foto_donus,
-    not) ve elle düzenlenmiş veli korunur. Rapordaki sınıfın kasadaki öğrencileri raporda yoksa 'ayrildi' olur; başka sınıftaki
-    öğrencilere dokunulmaz. Aynı numarayı başka öğrenci taşıyorsa eski kayıt 'no-E' biçiminde ayrı numaraya taşınır."""
+    not) ve elle düzenlenmiş veli korunur; fotoğrafı elle yüklenen ya da kaldırılan öğrencinin fotoğrafına dokunulmaz ('foto_elle').
+    Rapordaki sınıfın kasadaki öğrencileri raporda yoksa 'ayrildi' olur; başka sınıftaki öğrencilere dokunulmaz. Aynı numarayı başka
+    öğrenci taşıyorsa eski kayıt 'no-E' biçiminde ayrı numaraya taşınır.
+    Aynı harfli şubeler (09.12.2026): alan ve eki aynı, yalnız programı farklı şubeler (aynı aktarmada ya da kasadakiyle) programla
+    ayrılır; anahtarı değişen kasa şubesi 'siniflar'a yeni anahtarıyla döner, eski anahtarı ozet['kaldir']'da, öğrencileri yeni anahtarda."""
     O = {o['no']: dict(o) for o in (mevcut or [])}
-    siniflar = {}; ozet = {'yeni': 0, 'guncellenen': 0, 'ayrilan': 0, 'tasinan': 0, 'tc': 0, 'foto': 0, 'uyarilar': []}
+    ozet = {'yeni': 0, 'guncellenen': 0, 'ayrilan': 0, 'tasinan': 0, 'tc': 0, 'foto': 0, 'uyarilar': [], 'raporlar': [], 'kaldir': []}
     simdi = datetime.datetime.now().isoformat(timespec='seconds')
+    genel = [(r, _sinif_kaydi(r['sinif'])) for r in raporlar if r.get('tur') == 'genel' and r.get('sinif')]
+    yeni = [c for _, c in genel]
+    # kasadaki şubeler: 1.0.x kaydı bugünkü anahtarına, yalnız programı farklı olanlar programlı anahtara
+    eski = [dict(_eski_bicim(c), _eski=k) for k, c in (mevcut_siniflar or {}).items()]
+    anahtarlar = {c['anahtar'] for c in yeni}
+    program_ayir(yeni + [c for c in eski if c['anahtar'] in anahtarlar])
+    ayrik = {c['anahtar'] for c in eski if c.get('program_ayirt')}
+    for c in yeni:                                     # kasada zaten programıyla ayrılmış şube: yeni liste o anahtara gelir
+        k = f"{c['anahtar']} ({c.get('program') or '-'})"
+        if not c.get('program_ayirt') and k in ayrik: c['anahtar'] = k; c['program_ayirt'] = True
+        c['kisa'] = sube_kisa(c)
+    harita = {c['_eski']: c['anahtar'] for c in eski if c['_eski'] != c['anahtar']}
+    siniflar = {}
+    for c in eski:
+        if c['_eski'] != c['anahtar']:
+            ozet['kaldir'].append(c.pop('_eski')); c['kisa'] = sube_kisa(c); c['sayi'] = 0; siniflar.setdefault(c['anahtar'], c)
+    for o in O.values():
+        if o.get('sinif') in harita: o['sinif'] = harita[o['sinif']]
+    gelen = {}                                         # şube → bu aktarmada gelen numaralar (bir şube iki PDF'te de olabilir)
+    for r, c in genel:
+        sk = c['anahtar']; siniflar[sk] = c; ozet['raporlar'].append(sk)
+        for g in r['ogrenciler']:
+            no = g['no']; gelen.setdefault(sk, set()).add(no)
+            e = O.get(no)
+            if e and anahtar(e['ad']) != anahtar(g['ad']) and e.get('durum') != 'ayrildi':
+                yeni_no = _eski_no(no, O); e2 = dict(e, no=yeni_no, durum='ayrildi', not_=f"Okul no {no} başka öğrenciye verildi ({simdi[:10]})")
+                O[yeni_no] = e2; e = None; ozet['tasinan'] += 1
+            if e is None:
+                e = {'no': no, 'ad': g['ad'], 'tc': '', 'foto': None, 'foto_donus': 0, 'veli_elle': None, 'not_': '', 'ekleme': simdi}
+                ozet['yeni'] += 1
+            else: ozet['guncellenen'] += 1
+            e.update({'ad': g['ad'], 'baba': g['baba'], 'anne': g['anne'], 'dogum': g['dogum'], 'dogum_yeri': g['dogum_yeri'],
+                      'cinsiyet': g['cinsiyet'], 'velisi_kim': g['velisi_kim'], 'veli': g['veli'], 'sinif': sk, 'durum': 'aktif',
+                      'kaynak': 'eokul', 'guncelleme': simdi})
+            if g.get('foto') and not e.get('foto_elle'):
+                e['foto'] = g['foto']; e['foto_donus'] = e.get('foto_donus') or 0; ozet['foto'] += 1
+            O[no] = e
+    for sk, nolar in gelen.items():
+        for no, e in O.items():
+            if e.get('sinif') == sk and no not in nolar and e.get('durum') != 'ayrildi':
+                e['durum'] = 'ayrildi'; e['guncelleme'] = simdi; ozet['ayrilan'] += 1
     for r in raporlar:
-        if r.get('tur') == 'genel' and r.get('sinif'):
-            b = r['sinif']; sk = sinif_anahtari(b)
-            siniflar[sk] = {'anahtar': sk, 'sinif': b['sinif'], 'seviye': b['seviye'], 'sube': b['sube'], 'alan': b['alan'], 'dal': b['dal'],
-                            'program': b['program'], 'program_ad': b['program_ad'], 'kisa': sinif_kisa(b['sinif'], b['alan']), 'sayi': 0}
-            gelen = set()
-            for g in r['ogrenciler']:
-                no = g['no']; gelen.add(no)
-                e = O.get(no)
-                if e and anahtar(e['ad']) != anahtar(g['ad']) and e.get('durum') != 'ayrildi':
-                    yeni_no = _eski_no(no, O); e2 = dict(e, no=yeni_no, durum='ayrildi', not_=f"Okul no {no} başka öğrenciye verildi ({simdi[:10]})")
-                    O[yeni_no] = e2; e = None; ozet['tasinan'] += 1
-                if e is None:
-                    e = {'no': no, 'ad': g['ad'], 'tc': '', 'foto': None, 'foto_donus': 0, 'veli_elle': None, 'not_': '', 'ekleme': simdi}
-                    ozet['yeni'] += 1
-                else: ozet['guncellenen'] += 1
-                e.update({'ad': g['ad'], 'baba': g['baba'], 'anne': g['anne'], 'dogum': g['dogum'], 'dogum_yeri': g['dogum_yeri'],
-                          'cinsiyet': g['cinsiyet'], 'velisi_kim': g['velisi_kim'], 'veli': g['veli'], 'sinif': sk, 'durum': 'aktif',
-                          'kaynak': 'eokul', 'guncelleme': simdi})
-                if g.get('foto'): e['foto'] = g['foto']; e['foto_donus'] = e.get('foto_donus') or 0; ozet['foto'] += 1
-                O[no] = e
-            for no, e in O.items():
-                if e.get('sinif') == sk and no not in gelen and e.get('durum') != 'ayrildi':
-                    e['durum'] = 'ayrildi'; e['guncelleme'] = simdi; ozet['ayrilan'] += 1
-        elif r.get('tur') == 'kimlik':
-            for no, k in r['kimlik'].items():
-                e = O.get(no)
-                if not e: continue
-                if anahtar(e['ad']) != anahtar(k.get('adsoyad', '')):
-                    ozet['uyarilar'].append(f"Kimlik listesinde {no} numaralı öğrencinin adı ({k.get('adsoyad')}) kasadakiyle ({e['ad']}) uyuşmuyor; atlandı"); continue
-                if k.get('tc') and tc_denetle(k['tc']): e['tc'] = tc_denetle(k['tc']); ozet['tc'] += 1
-                for a in ('baba', 'anne', 'dogum'):
-                    if not e.get(a) and k.get(a): e[a] = k[a]
-                if not e.get('cinsiyet') and k.get('cinsiyet'): e['cinsiyet'] = 'K' if k['cinsiyet'].startswith('K') else 'E'
+        if r.get('tur') != 'kimlik': continue
+        for no, k in r['kimlik'].items():
+            e = O.get(no)
+            if not e: continue
+            if anahtar(e['ad']) != anahtar(k.get('adsoyad', '')):
+                ozet['uyarilar'].append(f"Kimlik listesinde {no} numaralı öğrencinin adı ({k.get('adsoyad')}) kasadakiyle ({e['ad']}) uyuşmuyor; atlandı"); continue
+            if k.get('tc') and tc_denetle(k['tc']): e['tc'] = tc_denetle(k['tc']); ozet['tc'] += 1
+            for a in ('baba', 'anne', 'dogum'):
+                if not e.get(a) and k.get(a): e[a] = k[a]
+            if not e.get('cinsiyet') and k.get('cinsiyet'): e['cinsiyet'] = 'K' if k['cinsiyet'].startswith('K') else 'E'
     for e in O.values():
         if e.get('sinif') in siniflar and e.get('durum') == 'aktif': siniflar[e['sinif']]['sayi'] += 1
     return list(O.values()), siniflar, ozet

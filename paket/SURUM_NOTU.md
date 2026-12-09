@@ -1,3 +1,18 @@
+## LOGOS Veli İzin 1.1.0 (09.12.2026)
+
+- Aynı harfli şubeler ayrı tutulur. Bir okulda iki 9/A olabiliyor: biri meslek programı (AMP), öteki sınavlı teknik program (ATP). Önceki
+  sürüm bu iki şubeyi tek şubeye karıştırıyor, birinin öğrencilerini "ayrıldı" sayıyordu; bu öğrenciler aramada çıkmıyordu. Artık şubeler
+  ayrı adla görünür ("9A-MF", "9A-MF (sınavlı)", "10B-BT (ATP)"); dilekçede sınıf ve alan da öyle yazılır. Karışmış listesi olan okul
+  e-Okul listelerini yeniden aktarınca öğrenciler kendi şubelerine döner.
+- e-Okul listesindeki fotoğraflar her aktarmada kendiliğinden alınır; "Fotoğrafları da al" seçeneği kalktı. Elle yüklediğiniz ya da
+  kaldırdığınız fotoğrafa yeniden aktarmada dokunulmaz.
+- Dilekçedeki "Devamsızlık durumu" bölümü artık hep açık; dilekçe tarihi itibarıyla özürlü ve özürsüz devamsızlık oraya yazılır.
+- Yeni görünüm (LOGOS Ders Dağıtım ve LOGOS Disiplin'deki gibi): kartların başlığında renkli simge ve üstte renk şeridi, sayı kutularında
+  simge. Dilekçe ekranında bugün, bu ay ve bu yıl yazılan dilekçelerin sayısı görünür.
+- Dilekçe ekranının alt çubuğu yenilendi: eksik bilgi uyarısı kendi satırında, "Kaydet ve yazdır" düğmesi geniş. Bildirimler sağ alta
+  geçti, düğmelerin üstünü örtmez.
+- Küçük düzeltmeler: yan yana kartların üst kenarları hizalı; Öğrenciler'deki "ayrılanları da göster" kutusu yazısının yanında.
+
 ## LOGOS Veli İzin 1.0.1 (04.11.2026)
 
 - "Kaydet ve yazdır" artık önce PDF'i açar; yazdırırken yazıcıyı, kağıdın yönünü ve kopya sayısını görürsünüz. Doğrudan yazıcıya

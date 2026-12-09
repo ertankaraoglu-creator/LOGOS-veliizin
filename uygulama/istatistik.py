@@ -27,7 +27,7 @@ def hesapla(yil_verisi, yil, bugun=None):
     def ogr(i): return O.get(i['ogrenci_no']) or i.get('ogrenci') or {}
     def sinif_kisa(i):
         o = ogr(i); sk = o.get('sinif') or (i.get('ogrenci') or {}).get('sinif') or ''
-        return (S.get(sk) or {}).get('kisa') or sk or '?'
+        return (S.get(sk) or {}).get('kisa') or (i.get('ogrenci') or {}).get('sinif_kisa') or sk or '?'
     sinif_gun, neden_say, ogr_gun, ogr_say, ay_say, ay_gun, kim_say = {}, {}, {}, {}, {}, {}, {}
     yon = {'geriye': 0, 'ileriye': 0, 'karisik': 0, 'bugun': 0}; tur = {'tam': 0, 'yarim': 0}
     for i in L:

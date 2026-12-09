@@ -152,3 +152,49 @@ class ApiSina(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)
+
+
+class AyniHarfApi(unittest.TestCase):
+    """Aynı harfli şubeler kasaya yazılırken (Ertan 09.12.2026) ve fotoğrafların kendiliğinden alınması (Ertan 09.12.2026: "varsayılan
+    olarak fotoğrafları almalı"; seçenek yok)."""
+    @classmethod
+    def setUpClass(cls):
+        cls.d = tempfile.mkdtemp(prefix='lv-ayni-api-'); os.environ['LV_AYAR_KLASORU'] = cls.d; os.environ['LV_SINAMA'] = '1'
+        from uygulama import ana
+        from sinama import eokul_ornek
+        cls.pdf = eokul_ornek.ayni_harf(os.path.join(cls.d, 'ornek'), fotograf=True)
+        cls.api = ana.Api(os.path.join(cls.d, 'ayni.lvk'))
+        r = cls.api.kasa_olustur({'ad': 'Çınar Mesleki Ve Teknik Anadolu Lisesi', 'il': 'İzmir', 'ilce': 'Konak', 'kurum_kodu': '123456'}, SIFRE)
+        assert r.get('ok'), r
+
+    @classmethod
+    def tearDownClass(cls):
+        os.environ.pop('LV_AYAR_KLASORU', None); shutil.rmtree(cls.d, ignore_errors=True)
+
+    def test_akis(self):
+        A = self.api
+        r = A.eokul_oku([self.pdf['MF'], self.pdf['MFS'], self.pdf['BTA']])                  # fotoğraf parametresi yok: hep alınır
+        self.assertEqual(r['ozet']['foto'], 18); self.assertEqual(r['ozet']['ayrilan'], 0)
+        self.assertEqual([x['sinif'] for x in r['raporlar']], ['9A-MF', '9A-MF (sınavlı)', '10B-BT'])
+        self.assertEqual(r['raporlar'][1]['alan'], 'Muhasebe ve Finansman (sınavlı)')
+        self.assertTrue(A.eokul_aktar()['ok'])
+        self.assertEqual([s['kisa'] for s in A.ogrenciler()['siniflar']], ['9A-MF', '9A-MF (sınavlı)', '10B-BT'])
+        o = A.ogrenci(2102)['ogrenci']; self.assertEqual((o['sinif_ad'], o['alan_metni'], o['sinif_kisa']), ('9/A', 'Muhasebe ve Finansman (sınavlı)', '9A-MF (sınavlı)'))
+        self.assertEqual(len(A.ara('2001')['sonuc'] + A.ara('2101')['sonuc']), 2)          # iki şubenin öğrencileri de aramada
+        # elle yüklenen fotoğraf yeniden aktarmada korunur
+        foto = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
+        self.assertTrue(A.foto_yukle(2001, foto)['ok']); elle = A.ogrenci(2001)['ogrenci']['foto']
+        # ertesi gün ATP'nin 10/B'si ayrı aktarılır: AMP şubesi programlı ada geçer, kimse ayrılmaz, eski şube listeden kalkar
+        r = A.eokul_oku([self.pdf['BTT'], self.pdf['MF']]); self.assertEqual(r['ozet']['ayrilan'], 0)
+        self.assertTrue(A.eokul_aktar()['ok'])
+        L = A.ogrenciler(); self.assertEqual([s['kisa'] for s in L['siniflar']], ['9A-MF', '9A-MF (sınavlı)', '10B-BT (AMP)', '10B-BT (ATP)'])
+        self.assertEqual([s['sayi'] for s in L['siniflar']], [6, 6, 6, 6]); self.assertTrue(all(o['durum'] == 'aktif' for o in L['ogrenciler']))
+        self.assertEqual(A.ogrenci(2201)['ogrenci']['sinif_kisa'], '10B-BT (AMP)'); self.assertEqual(A.ogrenci(2301)['ogrenci']['sinif_ad'], '10/B (ATP)')
+        self.assertEqual(A.ogrenci(2001)['ogrenci']['foto'], elle)
+        # dilekçede şube ve alan
+        from sinama.api_sina import okul_gunleri, pdf_metni
+        g = okul_gunleri(1)[0]
+        r = A.izin_kaydet({'ogrenci_no': 2301, 'veli': {'ad': 'Deneme Veli', 'yakinlik': 'Anne'}, 'gunler': {g: 'tam'}, 'neden_kodu': 'hastalik',
+                           'neden': 'rahatsızlığı', 'tarih': g, 'uyarilari_gordum': True}, yazdir=False)
+        self.assertTrue(r.get('ok'), r); m = pdf_metni(r['pdf'])
+        self.assertIn('10/B (ATP)', m); self.assertIn('Bilişim Teknolojileri', m)

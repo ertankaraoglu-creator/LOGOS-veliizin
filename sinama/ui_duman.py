@@ -107,7 +107,7 @@ def main(ekran_klasoru=None):
         sayfa.wait_for_function("document.getElementById('kgLogo') && document.getElementById('kgLogo').src.startsWith('data:image/png')")
         # devamsızlık durumu (isteğe bağlı, dilekçe tarihi itibarıyla): devamsızlık mektubu gibi ayrı bölüm
         expect(sayfa.locator('#kagit .kg-dev')).to_have_count(0)
-        sayfa.click('#devBox summary'); expect(sayfa.locator('#devAcik')).to_contain_text('itibarıyla')
+        expect(sayfa.locator('#devAcik')).to_be_visible(); expect(sayfa.locator('#devAcik')).to_contain_text('itibarıyla')   # bölüm hep açık (Ertan 09.12)
         sayfa.fill('#dOz', '4,5'); sayfa.fill('#dOzs', '2')
         sayfa.wait_for_selector('#kagit .kg-dev'); expect(sayfa.locator('#kagit .kg-dev')).to_contain_text('tarihi itibarıyla')
         expect(sayfa.locator('#kagit .kg-dev')).to_contain_text('6,5 gün'); expect(sayfa.locator('#kagit .kg-dev')).to_contain_text('öğrendim')
@@ -123,7 +123,7 @@ def main(ekran_klasoru=None):
         # ---- ikinci dilekçe: aynı öğrenci, aynı gün → uyarı penceresi; "Diğer" kişi; kaydet ve yazdır (tarayıcıda PDF açılmaz)
         sayfa.click('text=Yeni dilekçe'); sayfa.wait_for_selector('#dkSec:not([hidden])')
         sayfa.fill('#q', '902'); sayfa.wait_for_selector('#sonuclar .snc'); sayfa.keyboard.press('Enter'); sayfa.wait_for_selector('#dkKalan:not([hidden])')
-        sayfa.click('#devBox summary'); sayfa.wait_for_selector('#devSon button')                                  # son dilekçedeki devamsızlık önerilir
+        sayfa.wait_for_selector('#devSon button')                                  # son dilekçedeki devamsızlık önerilir
         expect(sayfa.locator('#devSon')).to_contain_text('4,5 gün özürlü, 2 gün özürsüz'); sayfa.click('#devSon button')
         expect(sayfa.locator('#dOz')).to_have_value('4,5'); expect(sayfa.locator('#dOzs')).to_have_value('2')
         sayfa.click('#veliCipler >> text=Diğer'); sayfa.fill('#vAd', 'Ayşe Kaya'); sayfa.fill('#vYakAc', 'teyzesi'); sayfa.fill('#vTel', '05321234567'); sayfa.fill('#vTc', '10000000146')

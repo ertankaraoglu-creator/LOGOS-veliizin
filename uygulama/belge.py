@@ -130,16 +130,16 @@ def dilekce(yol, okul, ayarlar, kayit, ogrenci, sinif, logo=None):
     akis.append(Paragraph(f"<b>Konu:</b> {e(ayarlar.get('dilekce_konu') or IZ.VARSAYILAN_KONU)}", st(12)))
     akis.append(Spacer(1, 6 * mm))
     # dilekçe cümlesi: tarih ve toplam kalın
-    metin = e(IZ.metin(ayarlar.get('dilekce_metin') or IZ.VARSAYILAN_METIN, kayit, {'ad': ogrenci['ad'], 'sinif': sinif.get('sinif', ''), 'no': ogrenci['no']}))
+    metin = e(IZ.metin(ayarlar.get('dilekce_metin') or IZ.VARSAYILAN_METIN, kayit, {'ad': ogrenci['ad'], 'sinif': E.sinif_metni(sinif), 'no': ogrenci['no']}))
     for parca in (IZ.tarihler_cumlesi(kayit['gunler']), IZ.toplam_metni(kayit['toplam'])):
         if parca: metin = metin.replace(e(parca), f'<b>{e(parca)}</b>', 1)
     akis.append(Paragraph(metin, st(12, hiza=TA_JUSTIFY, girinti=12.5 * mm, satir=18)))
     akis.append(Spacer(1, 8 * mm))
     # bilgi tablosu
     v = kayit['veli']; yak = IZ.yakinlik_metni(v.get('yakinlik'), v.get('yakinlik_aciklama'))
-    alan_dal = sinif.get('alan', '') + (f" / {sinif.get('dal')}" if sinif.get('dal') else '')
+    alan_dal = E.alan_metni(sinif)                                        # 'Muhasebe ve Finansman (sınavlı)'
     satirlar = [[('k', 'Adı soyadı'), ('v', ogrenci['ad']), ('k', 'Okul no'), ('v', str(ogrenci['no']))],
-                [('k', 'Sınıfı'), ('v', sinif.get('sinif', '')), ('k', 'Alanı'), ('v', E.baslik_harf(alan_dal) if alan_dal else '-')],
+                [('k', 'Sınıfı'), ('v', E.sinif_metni(sinif)), ('k', 'Alanı'), ('v', alan_dal or '-')],
                 [('k', 'Baba adı'), ('v', ogrenci.get('baba') or '-'), ('k', 'Anne adı'), ('v', ogrenci.get('anne') or '-')],
                 [('k', 'İzin günleri'), ('v3', IZ.gunler_listesi(kayit['gunler']) + (f". Toplam <b>{IZ.gun_sayisi_metni(kayit['toplam'])}</b>" if len(IZ.gruplar(kayit['gunler'])) > 1 else ''))]]
     veren = f"{e(v['ad'])} (öğrencinin {e(yak)})"
@@ -230,8 +230,8 @@ def ogrenci_belgesi(yol, okul, ayarlar, ogrenci, sinif, tarih, kisi=None):
     okul_ad = E.buyuk(okul_kisa)
     if sinif.get('program_ad'): okul_ad += f" ({sinif['program_ad']})"
     alan_dal = sinif.get('alan', '')
-    if o.get('dal') or sinif.get('dal'): alan_dal += f" ALANI / {E.baslik_harf(o.get('dal') or sinif.get('dal'))}"
-    elif alan_dal: alan_dal += ' ALANI'
+    if alan_dal: alan_dal += ' ALANI' + (f" ({sinif['ek']})" if sinif.get('ek') else '')       # e-Okul yazımı: '… ALANI (SINAVLI)'
+    if o.get('dal') or sinif.get('dal'): alan_dal += f" / {E.baslik_harf(o.get('dal') or sinif.get('dal'))}"
     sinif_metni = f"{sinif.get('program') + ' - ' if sinif.get('program') else ''}{sinif.get('seviye', '')}. Sınıf / {sinif.get('sube', '')} Şubesi" if sinif.get('seviye') else sinif.get('sinif', '')
     alanlar = [('Öğrencinin Adı Soyadı', o['ad']), ('T.C. Kimlik Numarası', o.get('tc') or ''), ('Baba Adı', o.get('baba') or ''),
                ('Anne Adı', o.get('anne') or ''), ('Doğum Yeri', o.get('dogum_yeri') or ''), ('Doğum Tarihi', IZ.tarih_kisa(o['dogum']).replace('.', '/') if o.get('dogum') else ''),

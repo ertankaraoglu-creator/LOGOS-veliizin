@@ -24,7 +24,9 @@ YAKINLIK = ('Anne', 'Baba', 'Vasi', 'Diğer')
 VARSAYILAN_AYARLAR = {'kilit_dakika': KILIT_DAKIKA, 'onay_kutusu': True, 'onay_ad': '', 'onay_unvan': 'Müdür Yardımcısı',
                       'belge_mudur': '', 'belge_mudur_yrd': '', 'belge_burslu': '- / -', 'dilekce_konu': IZ.VARSAYILAN_KONU,
                       'dilekce_metin': IZ.VARSAYILAN_METIN, 'logo_goster': True, 'kayit_no_goster': True, 'kapali_gunler': [],
-                      'sinir_ozursuz': 10, 'sinir_toplam': 30, 'fotograf': False, 'yazdirma': 'ac'}
+                      'sinir_ozursuz': 10, 'sinir_toplam': 30, 'yazdirma': 'ac'}
+# Fotoğraf seçeneği yok (Ertan 09.12.2026: "varsayılan olarak fotoğrafları almalı"): e-Okul aktarımı fotoğrafları hep alır; eski kasadaki
+# ayarlar.fotograf okunmaz.
 # yazdirma: 'ac' önce PDF açılır, yazdırma okuyucudan (yazıcı, yön, kopya orada; varsayılan, Ertan 04.11.2026: doğrudan yazdırmada kağıt
 # A4 yatay çıkıyordu) | 'yazici' doğrudan varsayılan yazıcıya (yazıcının kendi ayarlarıyla)
 
@@ -162,7 +164,8 @@ class Api:
         Y = Y or self._Y(); s = self._sinif(o, Y)
         izinler = [i for i in Y['izinler'] if str(i['ogrenci_no']) == str(o['no']) and not i.get('silindi')]
         son = max((i for i in izinler if i.get('devamsizlik')), key=lambda i: (i.get('tarih') or '', i.get('no') or 0), default=None)
-        return dict(o, sinif_ad=s['sinif'], sinif_kisa=s['kisa'], alan=s['alan'], dal=o.get('dal') or s.get('dal') or '', ad_kisa=OG.ad_kisa(o),
+        return dict(o, sinif_ad=E.sinif_metni(s), sinif_kisa=s['kisa'], alan=s['alan'], dal=o.get('dal') or s.get('dal') or '', ad_kisa=OG.ad_kisa(o),
+                    alan_metni=E.alan_metni(s, o.get('dal') or s.get('dal') or ''),
                     izin_sayisi=len(izinler), izin_gun=sum(float(i.get('toplam') or 0) for i in izinler), yas=OG.yas(o),
                     veli_adaylari=OG.veli_adaylari(o),
                     son_devamsizlik=dict(son['devamsizlik'], tarih=son['tarih'], id=son['id']) if son else None)
@@ -369,7 +372,7 @@ class Api:
         if 'dilekce_metin' in g: a['dilekce_metin'] = IZ.metin_denetle(g['dilekce_metin'])
         for ad in ('onay_ad', 'onay_unvan', 'belge_mudur', 'belge_mudur_yrd', 'belge_burslu', 'dilekce_konu'):
             if ad in g: a[ad] = ' '.join(str(g[ad] or '').split())[:120]
-        for ad in ('onay_kutusu', 'logo_goster', 'kayit_no_goster', 'fotograf'):
+        for ad in ('onay_kutusu', 'logo_goster', 'kayit_no_goster'):
             if ad in g: a[ad] = bool(g[ad])
         for ad in ('sinir_ozursuz', 'sinir_toplam'):
             if ad in g:
@@ -460,10 +463,10 @@ class Api:
         return {'veri': f'data:{tur};base64,' + base64.b64encode(ham).decode('ascii')}
 
     @disari
-    def eokul_oku(self, yollar, fotograf=None):
-        """Seçilen PDF'leri okur, kasaya yazmadan ne geleceğini söyler. Okunan bellekte bekler (eokul_aktar)."""
-        k = self._acik(); self._dokun()
-        fotograf = self._ayarlar().get('fotograf') if fotograf is None else bool(fotograf)
+    def eokul_oku(self, yollar, fotograf=True):
+        """Seçilen PDF'leri okur, kasaya yazmadan ne geleceğini söyler. Okunan bellekte bekler (eokul_aktar). Fotoğraflar hep alınır
+        (arayüzde seçenek yok); fotograf=False yalnız sınamalar için."""
+        k = self._acik(); self._dokun(); fotograf = bool(fotograf)
         yollar = [str(y).strip().strip('"') for y in (yollar or []) if str(y).strip()]
         if not yollar: raise K.Hata('PDF seçilmedi')
         raporlar = []
@@ -476,12 +479,17 @@ class Api:
                 raporlar.append({'dosya': os.path.basename(y), 'tur': None, 'tur_ad': 'Okunamadı', 'sayfa': 0, 'kullanilir': False,
                                  'neden': f'Bu PDF beklenen e-Okul düzeninde okunamadı ({e.__class__.__name__}). Raporu e-Okul\'dan yeniden alıp deneyin.'})
         Y = self._Y()
-        ogrenciler, siniflar, ozet = E.birlestir(Y['ogrenciler'], [r for r in raporlar if r.get('kullanilir')])
+        kullanilan = [r for r in raporlar if r.get('kullanilir')]
+        ogrenciler, siniflar, ozet = E.birlestir(Y['ogrenciler'], kullanilan, mevcut_siniflar=Y.get('siniflar') or {})
         self._eokul = {'raporlar': raporlar, 'ogrenciler': ogrenciler, 'siniflar': siniflar, 'ozet': ozet, 'zaman': time.time()}
         okul_oneri = next((r['okul'] for r in raporlar if r.get('okul')), None)
+        sira = iter(ozet['raporlar']); sube = {}                       # her genel listenin şubesi (aynı harfli şubeler ayrı adla)
+        for r in kullanilan:
+            if r.get('tur') == 'genel' and r.get('sinif'): sube[id(r)] = siniflar.get(next(sira, None)) or {}
         return {'ok': True, 'ozet': ozet, 'siniflar': sorted(siniflar.values(), key=lambda s: (s['seviye'], s['sube'], s['alan'])),
                 'raporlar': [{'dosya': r['dosya'], 'tur_ad': r['tur_ad'], 'sayfa': r.get('sayfa', 0), 'kullanilir': r.get('kullanilir'), 'neden': r.get('neden'),
-                              'sinif': (r.get('sinif') or {}).get('sinif'), 'alan': (r.get('sinif') or {}).get('alan'), 'n': len(r.get('ogrenciler') or r.get('kimlik') or []),
+                              'sinif': (sube.get(id(r)) or {}).get('kisa') or (r.get('sinif') or {}).get('sinif'),
+                              'alan': E.alan_metni(sube.get(id(r)) or r.get('sinif')), 'n': len(r.get('ogrenciler') or r.get('kimlik') or []),
                               'uyarilar': r.get('uyarilar') or []} for r in raporlar],
                 'okul_oneri': okul_oneri, 'tehlike': ozet['ayrilan'] >= 10 or ozet['tasinan'] >= 3}
 
@@ -495,7 +503,11 @@ class Api:
             return {'onay_gerek': True, 'ozet': oz}
         Y = self._Y()
         Y['ogrenciler'] = self._eokul['ogrenciler']
-        S = Y.setdefault('siniflar', {}); S.update(self._eokul['siniflar'])
+        S = Y.setdefault('siniflar', {})
+        for k_ in oz.get('kaldir') or []: S.pop(k_, None)              # anahtarı değişen şube (aynı harfli şubeler; 1.0.x kaydı)
+        S.update(self._eokul['siniflar'])
+        kullanilan = {o.get('sinif') for o in Y['ogrenciler']} | {(i.get('ogrenci') or {}).get('sinif') for i in Y.get('izinler') or []}
+        for k_ in [k_ for k_ in S if k_ not in kullanilan]: S.pop(k_)   # öğrencisi kalmamış şube (şubeler yalnız e-Okul'dan gelir)
         Y['eokul'] = {'aktarma': time.strftime('%Y-%m-%d %H:%M'), 'raporlar': [{'dosya': r['dosya'], 'tur': r.get('tur'), 'sinif': (r.get('sinif') or {}).get('sinif')}
                                                                                for r in self._eokul['raporlar'] if r.get('kullanilir')], 'ozet': oz}
         self._eokul = None; k.kaydet(); yerel.gunluk('e-Okul aktarıldı', oz['yeni'], oz['guncellenen'], oz['ayrilan'])
@@ -572,11 +584,11 @@ class Api:
     @disari
     def foto_yukle(self, no, veri):
         k = self._acik(); self._dokun(); o = self._ogr(no)
-        o['foto'] = _resim_hazirla(veri, E.FOTO_EN_YUKSEK); o['foto_donus'] = 0; k.kaydet(); return {'ok': True}
+        o['foto'] = _resim_hazirla(veri, E.FOTO_EN_YUKSEK); o['foto_donus'] = 0; o['foto_elle'] = True; k.kaydet(); return {'ok': True}
 
     @disari
     def foto_kaldir(self, no):
-        k = self._acik(); self._dokun(); o = self._ogr(no); o['foto'] = None; o['foto_donus'] = 0; k.kaydet(); return {'ok': True}
+        k = self._acik(); self._dokun(); o = self._ogr(no); o['foto'] = None; o['foto_donus'] = 0; o['foto_elle'] = True; k.kaydet(); return {'ok': True}
 
     # ------------------------------------------------------------ dilekçe
     def _izin_hazirla(self, izin):

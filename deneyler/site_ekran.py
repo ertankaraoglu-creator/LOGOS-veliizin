@@ -137,7 +137,7 @@ def main(site):
             takvime_git(sayfa, d); sayfa.click(f'button.gun[data-d="{d.isoformat()}"]'); sayfa.wait_for_timeout(250)
         sayfa.wait_for_selector('.donem'); sayfa.locator('.donem select').last.select_option('once')
         sayfa.click('#nedenler >> text=Sağlık kontrolü')
-        sayfa.click('#devBox summary'); sayfa.fill('#dOz', '4,5'); sayfa.fill('#dOzs', '1')
+        sayfa.fill('#dOz', '4,5'); sayfa.fill('#dOzs', '1')
         sayfa.wait_for_selector('#kagit .kg-dev'); sayfa.wait_for_function("document.getElementById('kgLogo') && document.getElementById('kgLogo').src.startsWith('data:')")
         sayfa.evaluate("document.getElementById('sayfaAlan').scrollTop = 0"); al('veli-izin-dilekce')
         sayfa.evaluate("document.querySelector('#dkKalan .takvim').scrollIntoView({block: 'start'}); document.getElementById('sayfaAlan').scrollTop -= 125")

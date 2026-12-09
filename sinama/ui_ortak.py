@@ -91,8 +91,6 @@ def eokul_aktar(sayfa, ekran, yollar, fotograf=True):
     sayfa.click('aside button[data-sayfa=ogrenciler]')
     sayfa.wait_for_selector('#eoYollar:not([hidden])')
     sayfa.fill('#eoYolMetin', '\n'.join(yollar))
-    if fotograf: sayfa.check('#eoFoto')
-    else: sayfa.uncheck('#eoFoto')
     sayfa.click('#eoSec')
     sayfa.wait_for_selector('#eoSonuc table', timeout=60000)
     ekran.al(sayfa, 'eokul-okundu')

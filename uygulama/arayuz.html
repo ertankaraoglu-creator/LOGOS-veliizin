@@ -165,8 +165,7 @@
   .donem { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:7px 10px; border-radius:10px; background:#f1f5f9; font-size:13.5px } .donem b { font-weight:600 }
   .donem select { width:auto; padding:4px 8px; font-size:13px } .donem .n { margin-left:auto; color:var(--ink2); font-weight:600; font-size:13px; white-space:nowrap }
   .donem .x { border:0; background:transparent; color:var(--mute); width:28px; height:28px; border-radius:7px; cursor:pointer; font-size:16px } .donem .x:hover { background:var(--err-soft); color:var(--err) }
-  details.ek { border:1.5px dashed #d9dee6; border-radius:10px; padding:0 12px } details.ek[open] { border-style:solid; padding-bottom:10px }
-  details.ek summary { cursor:pointer; padding:10px 0; font-weight:600; font-size:14px; list-style:none } details.ek summary::-webkit-details-marker { display:none } details.ek summary small { color:var(--mute); font-weight:400 }
+  div.ek { border:1.5px solid #d9dee6; border-radius:10px; padding:0 12px 10px; margin-top:12px } div.ek .ek-bas { padding:10px 0 2px; font-weight:600; font-size:14px } div.ek .ek-bas small { color:var(--mute); font-weight:400 }
   .eylemler { position:sticky; bottom:0; background:var(--bg); padding-top:10px; display:flex; align-items:center; gap:10px; border-top:1px solid var(--line) }
   .eylemler .ozet { margin-right:auto; font-size:12.5px; color:var(--ink2); line-height:1.3 } .eylemler .ozet b { display:block; font-size:15px; color:var(--ink) }
   /* kağıt önizleme */
@@ -216,6 +215,7 @@
     .sayi:hover { transform:translateY(-3px) scale(1.02); background:#f6f9ff; border-color:#bfd3fb; box-shadow:0 14px 30px -12px rgba(37,99,235,.45) }
     .snc:hover { transform:scale(1.015); background:#dbe7ff }
     .kart:hover { border-color:#bfd3fb; box-shadow:0 2px 4px rgba(15,23,42,.04), 0 14px 32px -14px rgba(37,99,235,.38) }
+    .kart.tk:hover { border-top-color:var(--acc) } .sayi:hover { border-top-color:#bfd3fb }
     section[data-sayfa=istatistik] .kart:hover { transform:translateY(-3px) }
     .ogr-kart:hover { border-color:#a9c3f7; box-shadow:0 10px 24px -12px rgba(37,99,235,.45) }
     aside button:not(.on):hover { transform:translateX(3px); background:rgba(37,99,235,.3); color:#fff }
@@ -223,6 +223,46 @@
     table.liste.tikla tbody tr:hover td { background:#e6efff }
   }
   @media (prefers-reduced-motion: reduce) { .btn, .cip, .gun, .sayi, .snc, .kart, aside button, .tk-nav, .hk-dugme { transition:none !important; transform:none !important } }
+  /* ================= Kart dili (Ders Dağıtım ve Disiplin'deki gibi; 09.12.2026, Ertan: "Disiplin'de yaptığımızın aynısı") =================
+     Kartın üstünde renk şeridi, başlıkta renkli simge kutusu: kartSusle() başlığa göre simge ve renk verir (KART_TEMA); yeni bir kart
+     başlığı eklenince tabloya satır. Renk adları LOGOS'takilerle aynı. Sayı kutuları (sayiKutu) da aynı renklerle, simgeli. */
+  .c-mavi { --acc:#2c6fe2; --acc-soft:#e7effd; --acc-ink:#1d4ed8 } .c-yesil { --acc:#1b9a6b; --acc-soft:#dcf3ea; --acc-ink:#13744f }
+  .c-turuncu { --acc:#ee6a26; --acc-soft:#fdeadf; --acc-ink:#c2410c } .c-sari { --acc:#efad1d; --acc-soft:#fdf2d4; --acc-ink:#a16207 }
+  .c-lacivert { --acc:#1e3a8a; --acc-soft:#e3e8f5; --acc-ink:#1e3a8a } .c-camgobegi { --acc:#0f9488; --acc-soft:#daf3ef; --acc-ink:#0f766e }
+  .c-mor { --acc:#7c3aed; --acc-soft:#efe7fd; --acc-ink:#6d28d9 } .c-kirmizi { --acc:#e11d48; --acc-soft:#fde4ea; --acc-ink:#be123c }
+  .c-gri { --acc:#64748b; --acc-soft:#eef1f5; --acc-ink:#334155 }
+  .kart.tk { border-top:3px solid var(--acc); padding-top:0 }
+  .kart.tk > h3:first-child, .kart.tk > #dkSec > h3:first-child { display:flex; align-items:center; gap:10px; margin:0 0 14px; padding:13px 0 12px;
+    border-bottom:1px solid #eef1f5; font-size:15px; font-weight:700; color:var(--ink); letter-spacing:-.1px; flex-wrap:wrap }
+  .rz { width:30px; height:30px; border-radius:9px; background:var(--acc-soft); color:var(--acc-ink); display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto }
+  .rz svg { width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:2.1; stroke-linecap:round; stroke-linejoin:round }
+  .izgara2 > .kart + .kart, .izgara3 > .kart + .kart { margin-top:0 }           /* yan yana kartların üst kenarı hizalı */
+  .sayi { display:flex; align-items:center; gap:12px; padding:12px 14px; border:1px solid #e2e8f0; border-radius:14px; box-shadow:var(--golge);
+    min-width:0; position:relative; overflow:hidden; border-top:1px solid #e2e8f0 }
+  .sayi::after { content:''; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--acc, var(--brand)) }
+  .sayi .rz { width:40px; height:40px; border-radius:11px } .sayi .rz svg { width:19px; height:19px }
+  .sayi .ic { display:flex; flex-direction:column; min-width:0 }
+  .sayi .k { font-size:12.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+  .sayi .v { font-size:25px; font-weight:800; letter-spacing:-.5px; line-height:1.15 } .sayi .n { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+  .dk-sayilar { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; margin-top:12px }
+  .dk-sayilar .sayi { padding:9px 11px; gap:10px; box-shadow:none } .dk-sayilar .sayi .rz { width:32px; height:32px; border-radius:9px } .dk-sayilar .sayi .rz svg { width:16px; height:16px }
+  .dk-sayilar .sayi .v { font-size:20px }
+  .son-bas { display:flex; align-items:center; gap:6px; font-size:12.5px; font-weight:700; color:var(--ink2); margin:14px 0 4px; text-transform:uppercase; letter-spacing:.04em }
+  /* devamsızlık bölümü: hep açık, dikkat çeken sarı kutu (Ertan 09.12.2026: "görünür yap") */
+  div.ek.dev-kutu { --acc:#efad1d; --acc-soft:#fdf2d4; --acc-ink:#a16207; border:1.5px solid #f3d58a; background:#fffbeb; padding:0 14px 12px }
+  div.ek.dev-kutu .ek-bas { display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:12px 0 6px; font-size:14.5px; font-weight:700 }
+  div.ek.dev-kutu .ek-bas small { flex-basis:100%; margin-left:40px; margin-top:-6px; font-size:12px }
+  div.ek.dev-kutu input { background:#fff }
+  div.ek.dev-kutu .dev-ozet { background:#fff; border:1px solid #f3e3b5 }
+  /* alt eylem çubuğu: içerikten ayrı, yüzen panel */
+  .eylemler { background:rgba(255,255,255,.96); backdrop-filter:blur(6px); border:1px solid var(--line); border-radius:14px; padding:10px 12px; margin-top:2px;
+    box-shadow:0 -10px 24px -14px rgba(15,23,42,.28), var(--golge) }
+  .eylemler { flex-wrap:wrap; row-gap:6px } .eylemler .btn.p { padding:9px 18px; font-size:14.5px }
+  .eylemler .ozet { flex:1 0 100%; margin:0; display:flex; align-items:baseline; gap:8px; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+  .eylemler .ozet b { display:inline; font-size:15px } .eylemler .btn.p { flex:1 }
+  .eylem-uyari { flex:1 0 100%; font-size:12.5px; font-weight:600; color:var(--warn-ink); background:var(--warn-soft); border-radius:8px; padding:5px 10px }
+  .araclar input[type=checkbox] { min-width:0; width:18px }
+  #toasts { left:auto; right:22px; bottom:22px; transform:none; align-items:flex-end }
   @media (max-width:1100px) { .dk-duzen { grid-template-columns:1fr } .izgara3 { grid-template-columns:1fr } .izgara2 { grid-template-columns:1fr } .sayilar { grid-template-columns:repeat(2, minmax(0, 1fr)) } }
 </style>
 </head>
@@ -376,8 +416,8 @@
               <h3>İzin nedeni</h3>
               <div class="cipler" id="nedenler"></div>
               <label class="alan" style="margin-top:10px"><span>Dilekçede geçecek ifade <small>("… nedeniyle" diye devam eder)</small></span><textarea id="neden" rows="2" oninput="F.neden = this.value; kirli(); onizle()"></textarea></label>
-              <details class="ek" id="devBox">
-                <summary>Devamsızlık durumu <small>isteğe bağlı; dilekçe tarihi itibarıyla, devamsızlık mektubu gibi dilekçeye eklenir</small></summary>
+              <div class="ek dev-kutu" id="devBox">
+                <div class="ek-bas"><span class="rz"><svg viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>Devamsızlık durumu <small>isteğe bağlı; dilekçe tarihi itibarıyla, devamsızlık mektubu gibi dilekçeye eklenir</small></div>
                 <p class="dev-acik" id="devAcik"></p>
                 <div class="iki" style="margin-top:8px">
                   <label class="alan"><span>Özürlü gün</span><input type="text" id="dOz" inputmode="decimal" placeholder="örn. 4,5" oninput="F.devamsizlik.ozurlu = this.value; kirli(); onizle()"></label>
@@ -385,10 +425,11 @@
                 </div>
                 <div id="devSon"></div>
                 <div id="devOzet"></div>
-              </details>
+              </div>
               <label class="alan" style="margin-top:12px;max-width:220px"><span>Dilekçe tarihi</span><input type="date" id="dTarih" onchange="F.tarih = this.value; kirli(); devamsizlikCiz(); onizle()"></label>
             </div>
             <div class="eylemler">
+              <div class="eylem-uyari" id="dkUyari" hidden></div>
               <div class="ozet" id="dkOzet"></div>
               <button class="btn" onclick="yeniDilekce()">Yeni dilekçe</button>
               <button class="btn" onclick="kaydet(false)" title="Kaydeder, yazdırmaz">Kaydet</button>
@@ -423,9 +464,8 @@
       <div class="izgara2" style="margin-bottom:12px">
         <div class="kart">
           <h3>e-Okul'dan aktar</h3>
-          <p style="margin:0 0 10px;color:var(--ink2);font-size:13px">e-Okul › Ortaöğretim Öğrenci İşlemleri › Yazdır › <b>OOG01001R092 Genel Öğrenci Listesi</b>: sorumlu olduğunuz sınıfları PDF olarak indirin ve hepsini birden seçin. Kimlik numaraları için <b>Fotoğraflı-Kimlik Bilgili Öğrenci Listesi</b> de eklenebilir (öğrenci belgesi için).</p>
+          <p style="margin:0 0 10px;color:var(--ink2);font-size:13px">e-Okul › Ortaöğretim Öğrenci İşlemleri › Yazdır › <b>OOG01001R092 Genel Öğrenci Listesi</b>: sorumlu olduğunuz sınıfları PDF olarak indirin ve hepsini birden seçin. Öğrencilerin fotoğrafları da alınır. Kimlik numaraları için <b>Fotoğraflı-Kimlik Bilgili Öğrenci Listesi</b> de eklenebilir (öğrenci belgesi için).</p>
           <div id="eoYollar" hidden><label class="alan"><span>PDF dosyalarının yolları <small>(tarayıcı kipinde; her satıra bir dosya)</small></span><textarea id="eoYolMetin" rows="3"></textarea></label></div>
-          <label class="check"><input type="checkbox" id="eoFoto"><span style="white-space:nowrap">Fotoğrafları da al</span> <small style="color:var(--mute)">(öğrenci kartı ve öğrenci belgesi için; her PDF biraz daha uzun sürer)</small></label>
           <div class="dugmeler"><button class="btn p" id="eoSec" onclick="eokulSec()">PDF seç ve oku</button><span class="pill" id="eoPill" hidden></span></div>
           <div id="eoSonuc" style="margin-top:10px"></div>
         </div>
@@ -651,13 +691,12 @@ function formuCiz(){
   const o = OGR;
   $('dkOgr').innerHTML = `<div class="ogr-kart">${o.foto ? `<img class="foto" src="${o.foto}" style="transform:rotate(${o.foto_donus || 0}deg)" alt="">` : '<div class="foto bos">fotoğraf yok</div>'}
     <div style="min-width:0"><div class="ad">${esc(o.ad)}</div>
-      <div class="satir"><b>${esc(o.sinif_ad)}</b> ${esc(o.alan ? '· ' + baslikHarf(o.alan) : '')} · Okul no <b>${esc(o.no)}</b>${o.dogum ? ' · ' + tarihTr(o.dogum) : ''}</div>
+      <div class="satir"><b>${esc(o.sinif_ad)}</b> ${esc(o.alan_metni ? '· ' + o.alan_metni : '')} · Okul no <b>${esc(o.no)}</b>${o.dogum ? ' · ' + tarihTr(o.dogum) : ''}</div>
       <div class="satir">Baba ${esc(o.baba || '-')} · Anne ${esc(o.anne || '-')}${o.veli ? ` · Kayıtlı veli <b>${esc(o.veli)}</b> (${esc(o.velisi_kim || 'velisi')})` : ' · <span class="rozet w">e-Okul\'da kayıtlı veli yok</span>'}</div>
       <div class="satir">${o.izin_sayisi ? `Bu yıl <b>${o.izin_sayisi}</b> dilekçe, toplam <b>${fmtNum(o.izin_gun)} gün</b> izin.` : 'Bu yıl kayıtlı dilekçesi yok.'}</div></div>
     <div class="eylem"><button class="btn kucuk" onclick="ogrenciDegistir()">Değiştir</button><button class="btn kucuk" onclick="ogrenciPencere('${esc(String(o.no))}')">Düzelt</button><button class="btn kucuk" onclick="ogrenciBelgesi('${esc(String(o.no))}')">Öğrenci belgesi</button></div></div>`;
   veliCiz(); nedenCiz();
   $('dOz').value = F.devamsizlik.ozurlu; $('dOzs').value = F.devamsizlik.ozursuz; $('dTarih').value = F.tarih;
-  $('devBox').open = !!(String(F.devamsizlik.ozurlu || '').trim() || String(F.devamsizlik.ozursuz || '').trim());   // yeni dilekçede kapalı; girilmişse açık
   devamsizlikCiz();
   document.querySelectorAll('#dkForm .hata').forEach(e => e.classList.remove('hata'));
   hizliCiz(); takvimCiz(); donemlerCiz();
@@ -721,8 +760,11 @@ async function ogrenciSec(no, kayit){
 async function ogrenciDegistir(){ if (KIRLI && !(await sor('Öğrenci değiştirilsin mi?', 'Bu dilekçedeki bilgiler silinecek.', 'Değiştir', true))) return; yeniDilekceSessiz(); kirli(false); $('q').focus(); sonDilekceler(); }
 async function sonDilekceler(){
   const r = await api.cagir('izinler'); if (r.hata) return;
-  const L = (r.izinler || []).slice(0, 5);
-  $('sonDilekceler').innerHTML = !L.length ? '' : '<div style="font-size:12.5px;font-weight:600;color:var(--ink2);margin-bottom:4px">Son dilekçeler</div>' + L.map(i => `<button type="button" class="snc" onclick="kayitAc('${i.id}')"><span class="no">${esc(i.ogrenci.no)}</span><span><span class="nm">${esc(i.ogrenci.ad)}</span><br><span class="dt">${esc(i.gunler_listesi)}</span></span><span class="rozet m tag">${esc(i.ogrenci.sinif_kisa || '')}</span></button>`).join('');
+  const T = r.izinler || []; const L = T.slice(0, 5); const bugun = iso(new Date()); const ay = bugun.slice(0, 7);
+  const say = f => { const S = T.filter(f); return [S.length, S.reduce((t, i) => t + (+i.toplam || 0), 0)]; };
+  const [bn, bg] = say(i => i.tarih === bugun), [an, ag] = say(i => (i.tarih || '').slice(0, 7) === ay), [yn, yg] = say(() => true);
+  const kutular = `<div class="dk-sayilar" id="dkSayilar">${sayiKutu('mavi', 'saat', 'Bugün', bn, bn ? fmtNum(bg) + ' gün izin' : 'dilekçe yok')}${sayiKutu('turuncu', 'takvim', 'Bu ay', an, fmtNum(ag) + ' gün izin')}${sayiKutu('yesil', 'sayi', 'Bu yıl', yn, fmtNum(yg) + ' gün izin')}</div>`;
+  $('sonDilekceler').innerHTML = kutular + (!L.length ? '' : `<div class="son-bas">Son dilekçeler</div>`) + L.map(i => `<button type="button" class="snc" onclick="kayitAc('${i.id}')"><span class="no">${esc(i.ogrenci.no)}</span><span><span class="nm">${esc(i.ogrenci.ad)}</span><br><span class="dt">${esc(i.gunler_listesi)}</span></span><span class="rozet m tag">${esc(i.ogrenci.sinif_kisa || '')}</span></button>`).join('');
 }
 
 // takvim
@@ -783,7 +825,8 @@ async function onizleSimdi(){
 function ozetCiz(r){
   const t = r && r.toplam != null ? r.toplam : Object.values(F.gunler).reduce((s, x) => s + (x === 'tam' ? 1 : .5), 0);
   const durum = F.no_metni ? (KIRLI ? `Kayıt ${F.no_metni}, değişti` : `Kayıt ${F.no_metni}, kayıtlı`) : 'Kaydedilmedi';
-  $('dkOzet').innerHTML = `<b>${t ? 'Toplam ' + (t === .5 ? 'yarım gün' : fmtNum(t) + ' gün') : 'Gün seçilmedi'}</b>${esc(durum)}${r && r.hata ? ' · <span style="color:var(--warn-ink)">' + esc(r.hata) + '</span>' : ''}`;
+  $('dkOzet').innerHTML = `<b>${t ? 'Toplam ' + (t === .5 ? 'yarım gün' : fmtNum(t) + ' gün') : 'Gün seçilmedi'}</b>${esc(durum.replace(/^ · /, ''))}`;
+  $('dkUyari').textContent = r && r.hata ? r.hata : ''; $('dkUyari').hidden = !(r && r.hata);          // eksik alan: çubuğun üstünde tam satır
   $('btnYazdir').innerHTML = `<svg viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7z"/></svg>${F.no_metni && !KIRLI ? 'Yeniden yazdır' : 'Kaydet ve yazdır'}`;
 }
 function kgLogoYukle(){ if ($('kgLogo') && !LOGO_VERI && $('ana').hidden === false) logoAl().then(l => { const g = $('kgLogo'); if (l && g) { g.src = l; g.style.visibility = ''; } }); }   // gelene kadar kırık resim simgesi görünmesin
@@ -799,7 +842,7 @@ function kagitCiz(r, hata){
   else metin = esc((A.dilekce_metin || '')).replace('{NEDEN}', F.neden.trim() ? esc(F.neden.trim()) : ph('……………')).replace('{TARIHLER}', ph('…………… tarihinde')).replace('{TOPLAM}', ph('…… gün')).replace('{OGRENCI}', esc(o.ad)).replace('{SINIF}', esc(o.sinif_ad)).replace('{NO}', esc(o.no));
   const gl = r && r.gunler_listesi ? esc(r.gunler_listesi) + (r.gruplar && r.gruplar.length > 1 ? `. Toplam <b>${r.toplam === .5 ? 'yarım gün' : fmtNum(r.toplam) + ' gün'}</b>` : '') : ph('Takvimden seçilecek');
   const dz = F.devamsizlik; const d = String(dz.ozurlu || '').trim() || String(dz.ozursuz || '').trim();
-  const alan = o.alan ? baslikHarf(o.alan) + (o.dal ? ' / ' + baslikHarf(o.dal) : '') : '-';
+  const alan = o.alan_metni || '-';
   let veren = v.ad.trim() ? esc(v.ad.trim()) : ph('Veli adı soyadı'); veren += ` (öğrencinin ${esc(yak)})`; if (v.tc) veren += `, T.C. kimlik no ${esc(v.tc)}`; if (v.tel) veren += `, tel. ${esc(telBicim(v.tel))}`;
   h += `<p class="kg-konu"><b>Konu:</b> ${esc((r && r.konu) || A.dilekce_konu || '')}</p><p class="kg-metin">${metin}</p>
   <table class="kg-tablo"><tbody><tr><td class="k">Adı soyadı</td><td>${esc(o.ad)}</td><td class="k k2">Okul no</td><td>${esc(o.no)}</td></tr>
@@ -901,7 +944,9 @@ async function kayitlarYukle(){
   const s = $('kySinif'); const sv = s.value; s.innerHTML = '<option value="">Bütün sınıflar</option>' + (r.siniflar || []).map(x => `<option${x === sv ? ' selected' : ''}>${esc(x)}</option>`).join('');
   const a = $('kyAy'); const av = a.value; a.innerHTML = '<option value="">Bütün aylar</option>' + (r.aylar || []).map(m => `<option value="${m}"${m === av ? ' selected' : ''}>${AYLAR[+m.slice(5) - 1]} ${m.slice(0, 4)}</option>`).join('');
   const L = r.izinler || []; const gun = L.reduce((t, i) => t + (+i.toplam || 0), 0);
-  $('kySayilar').innerHTML = `<div class="sayi"><div class="k">Dilekçe</div><div class="v">${L.length}</div></div><div class="sayi b"><div class="k">İzin günü</div><div class="v">${fmtNum(gun)}</div></div><div class="sayi c"><div class="k">Öğrenci</div><div class="v">${new Set(L.map(i => i.ogrenci.no)).size}</div></div><div class="sayi d"><div class="k">Özür beyanı / izin isteği</div><div class="v">${L.filter(i => i.yon === 'geriye').length} / ${L.filter(i => i.yon === 'ileriye').length}</div></div>`;
+  $('kySayilar').innerHTML = sayiKutu('mavi', 'belge', 'Dilekçe', L.length) + sayiKutu('turuncu', 'takvim', 'İzin günü', fmtNum(gun))
+    + sayiKutu('yesil', 'kisiler', 'Öğrenci', new Set(L.map(i => i.ogrenci.no)).size)
+    + sayiKutu('mor', 'yon', 'Özür beyanı / izin isteği', `${L.filter(i => i.yon === 'geriye').length} / ${L.filter(i => i.yon === 'ileriye').length}`);
   $('kyTablo').innerHTML = !L.length ? '<div class="bos-durum"><b>Kayıt yok</b><p>Yazdırdığınız her dilekçe burada listelenir; buradan yeniden açıp yazdırabilirsiniz.</p></div>' :
     `<table class="liste"><thead><tr><th>No</th><th>Tarih</th><th>Öğrenci</th><th>Sınıf</th><th>Dilekçeyi veren</th><th>Neden</th><th>İzin günleri</th><th class="sag">Gün</th><th></th></tr></thead><tbody>` +
     L.map(i => `<tr><td class="nw">${i.no}</td><td class="nw">${esc(i.tarih_kisa)}</td><td><b>${esc(i.ogrenci.ad)}</b><span class="alt-satir">No ${esc(i.ogrenci.no)}</span></td><td class="nw">${esc(i.ogrenci.sinif_kisa || '')}</td><td>${esc(i.veli.ad)}<span class="alt-satir">${esc(i.veli.yakinlik === 'Diğer' ? (i.veli.yakinlik_aciklama || 'Diğer') : i.veli.yakinlik)}${i.veli.tel ? ', ' + esc(i.veli.tel) : ''}</span></td><td>${esc(i.neden)}</td><td>${esc(i.gunler_listesi)}</td><td class="sag"><b>${esc(i.toplam_metni)}</b></td>
@@ -917,7 +962,7 @@ async function csvAl(yil){ const r = await api.cagir('istatistik_csv', yil || $(
 
 // ------------------------------------------------------------------ öğrenciler
 let OGL = null;
-async function ogrencilerAc(){ const r = await api.cagir('ogrenciler'); if (r.hata) return; if (!OGL) $('eoFoto').checked = !!(OZ.ayarlar || {}).fotograf; OGL = r; if (!PENCERE) $('eoYollar').hidden = false;
+async function ogrencilerAc(){ const r = await api.cagir('ogrenciler'); if (r.hata) return; OGL = r; if (!PENCERE) $('eoYollar').hidden = false;
   const s = $('ogSinif'); const sv = s.value; s.innerHTML = '<option value="">Bütün sınıflar</option>' + (r.siniflar || []).map(x => `<option value="${esc(x.anahtar)}"${x.anahtar === sv ? ' selected' : ''}>${esc(x.kisa)} (${x.sayi})</option>`).join('');
   $('ogAlt').textContent = `${r.ogrenciler.filter(o => o.durum !== 'ayrildi').length} öğrenci, ${(r.siniflar || []).length} şube` + (r.eokul && r.eokul.aktarma ? ` · son e-Okul aktarımı ${r.eokul.aktarma}` : ' · henüz e-Okul listesi aktarılmadı');
   ogrencilerCiz(); }
@@ -936,7 +981,7 @@ async function eokulSec(){
   else yollar = $('eoYolMetin').value.split('\n').map(s => s.trim()).filter(Boolean);
   if (!yollar.length) return;
   $('eoSec').disabled = true; $('eoPill').hidden = false; $('eoPill').className = 'pill busy'; $('eoPill').textContent = `${yollar.length} dosya okunuyor…`;
-  const r = await api.cagir('eokul_oku', yollar, $('eoFoto').checked);
+  const r = await api.cagir('eokul_oku', yollar);
   $('eoSec').disabled = false; $('eoPill').hidden = true;
   if (r.hata){ toast(r.hata, 'err'); return; }
   const oz = r.ozet;
@@ -1001,7 +1046,7 @@ function cubuklar(pairs, birim){
 }
 async function istatistikYukle(){
   const r = await api.cagir('istatistik', $('isYil').value || OZ.yil); if (r.hata){ $('isIcerik').innerHTML = `<div class="bos-durum">${esc(r.hata)}</div>`; return; }
-  $('isIcerik').innerHTML = `<div class="sayilar"><div class="sayi"><div class="k">Dilekçe</div><div class="v">${r.dilekce}</div><div class="n">${r.bu_ay} tanesi bu ay</div></div><div class="sayi b"><div class="k">İzin günü</div><div class="v">${fmtNum(r.gun)}</div><div class="n">dilekçe başına ${fmtNum(r.ortalama)}</div></div><div class="sayi c"><div class="k">İzin alan öğrenci</div><div class="v">${r.ogrenci}</div><div class="n">${r.aktif_ogrenci} aktif öğrenciden</div></div><div class="sayi d"><div class="k">Öğrenci belgesi</div><div class="v">${r.ogrenci_belgesi}</div><div class="n">${r.ogrenci_belgesi_bu_ay} tanesi bu ay</div></div></div>
+  $('isIcerik').innerHTML = `<div class="sayilar">${sayiKutu('mavi', 'belge', 'Dilekçe', r.dilekce, r.bu_ay + ' tanesi bu ay')}${sayiKutu('turuncu', 'takvim', 'İzin günü', fmtNum(r.gun), 'dilekçe başına ' + fmtNum(r.ortalama))}${sayiKutu('yesil', 'kisiler', 'İzin alan öğrenci', r.ogrenci, r.aktif_ogrenci + ' aktif öğrenciden')}${sayiKutu('camgobegi', 'kimlik', 'Öğrenci belgesi', r.ogrenci_belgesi, r.ogrenci_belgesi_bu_ay + ' tanesi bu ay')}</div>
   <div class="izgara3"><div class="kart"><h3>Sınıflara göre izin günü</h3>${cubuklar(r.siniflar.slice(0, 10))}</div><div class="kart"><h3>Nedenlere göre dilekçe</h3>${cubuklar(r.nedenler)}</div><div class="kart"><h3>En çok izin alan öğrenciler</h3>${cubuklar(r.en_cok.map(x => [`${x.ad} (${x.sinif})`, x.gun]), ' gün')}</div></div>
   <div class="izgara3"><div class="kart"><h3>Aylara göre dilekçe</h3>${cubuklar(r.aylar.filter(a => a.dilekce).map(a => [a.ad, a.dilekce]))}</div><div class="kart"><h3>Dilekçeyi veren</h3>${cubuklar(r.teslim_alan)}</div>
   <div class="kart"><h3>Türü</h3><div class="bilgi-satir"><span class="k">Özür beyanı (geriye dönük)</span><span class="v"><b>${r.yon.geriye}</b></span></div><div class="bilgi-satir"><span class="k">İzin isteği (ileriye dönük)</span><span class="v"><b>${r.yon.ileriye}</b></span></div><div class="bilgi-satir"><span class="k">Karışık / aynı gün</span><span class="v"><b>${r.yon.karisik + r.yon.bugun}</b></span></div><div class="bilgi-satir"><span class="k">Tam gün / yarım gün</span><span class="v"><b>${r.tur.tam}</b> / <b>${r.tur.yarim}</b></span></div></div></div>
@@ -1050,7 +1095,6 @@ function ayarlarCiz(){
       <small style="color:var(--mute)">Dilekçeye devamsızlık durumu yazıldığında uyarı bu sınırlara göre verilir.</small></div>
     <div class="kart"><h3>Kilit ve güvenlik</h3>
       <label class="alan" style="max-width:260px"><span>Kendiliğinden kilitlenme</span><select onchange="ayar({kilit_dakika: this.value})">${[[0, 'Kapalı'], [5, '5 dakika'], [10, '10 dakika'], [15, '15 dakika'], [30, '30 dakika'], [60, '1 saat']].map(([v, l]) => `<option value="${v}"${+A.kilit_dakika === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
-      <label class="check"><input type="checkbox" ${A.fotograf ? 'checked' : ''} onchange="ayar({fotograf: this.checked})"> e-Okul aktarımında fotoğraflar da alınsın (varsayılan)</label>
       <label class="check"><input type="checkbox" ${A.gelistirici_kurtarma !== false ? 'checked' : ''} onchange="gelistirici(this.checked)"> Şifre ve kurtarma anahtarı kaybolursa geliştiriciden tek kullanımlık kod istenebilsin</label>
       <div class="dugmeler" style="margin-top:4px"><button class="btn" onclick="sifrePencere()">Şifreyi değiştir</button><button class="btn" onclick="kurtarmaPencere()">Yeni kurtarma anahtarı</button></div>
       <p style="margin:10px 0 0;font-size:12.5px;color:var(--mute)">Kasa: <span class="kod">${esc((OZ.kasa && OZ.kasa.yol) || BAS.kasa_yolu || '')}</span></p></div>
@@ -1105,6 +1149,53 @@ async function hakkindaAc(){
     <div class="p-alt"><span class="bosluk"></span><button class="btn p" onclick="modalKapat()">Kapat</button></div></div>`);
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('modal').hidden) modalKapat(); });
+
+// ------------------------------------------------------------------ kart dili (Ders Dağıtım ve Disiplin'deki gibi; 09.12.2026)
+// Kartın başlığına göre renk ve simge: üstte renk şeridi, başlığın başında simge kutusu. Başlığı tabloda olmayan kart sade kalır.
+const SIMGE = {
+  kisi: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  kisiler: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  kisi_ekle: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/>',
+  takvim: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+  sohbet: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="13" y2="13"/>',
+  belge: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+  kimlik: '<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2.5"/><path d="M4.5 17c.6-1.6 1.9-2.4 3.5-2.4s2.9.8 3.5 2.4"/><line x1="14" y1="10" x2="19" y2="10"/><line x1="14" y1="14" x2="18" y2="14"/>',
+  dosya: '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
+  indir: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+  okul: '<path d="M3 21h18"/><path d="M5 21V10l7-5 7 5v11"/><path d="M10 21v-5h4v5"/><path d="M9 11h.01M15 11h.01"/>',
+  sayi: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
+  sinir: '<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+  kalkan: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>',
+  yazici: '<path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7z"/>',
+  saat: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  yon: '<polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
+  odul: '<circle cx="12" cy="8" r="6"/><path d="M15.48 12.89 17 22l-5-3-5 3 1.52-9.11"/>',
+};
+const simge = ad => `<svg viewBox="0 0 24 24">${SIMGE[ad] || ''}</svg>`;
+const KART_TEMA = [
+  [/^Öğrenci$/, 'kisi', 'mavi'], [/^Dilekçeyi veren/, 'kisiler', 'yesil'], [/^İzin günleri/, 'takvim', 'turuncu'], [/^İzin nedeni/, 'sohbet', 'mor'],
+  [/^Verilen öğrenci belgeleri/, 'kimlik', 'camgobegi'], [/^e-Okul'dan aktar/, 'indir', 'mavi'], [/^Elle$/, 'kisi_ekle', 'yesil'],
+  [/^Sınıflara göre/, 'okul', 'camgobegi'], [/^Nedenlere göre/, 'sohbet', 'mor'], [/^En çok izin/, 'kisiler', 'turuncu'],
+  [/^Aylara göre izin/, 'sayi', 'lacivert'], [/^Aylara göre/, 'takvim', 'mavi'], [/^Türü/, 'yon', 'sari'],
+  [/^Okul$/, 'okul', 'lacivert'], [/^Dilekçe$/, 'belge', 'mavi'], [/^Öğrenci belgesi/, 'kimlik', 'camgobegi'], [/^Yazdırma/, 'yazici', 'gri'],
+  [/^Öğretim yılı/, 'takvim', 'yesil'], [/^Okulun kapalı günleri/, 'takvim', 'turuncu'], [/^Devamsızlık sınırları/, 'sinir', 'kirmizi'],
+  [/^Kilit ve güvenlik/, 'kalkan', 'yesil'], [/^Belgeler klasörü/, 'dosya', 'gri'],
+];
+function kartSusle(kok){
+  (kok || document).querySelectorAll('.kart > h3:first-child, #dkOgrKart > #dkSec > h3:first-child').forEach(h => {
+    if (h.querySelector(':scope > .rz')) return;                      // kart yeniden çizilince başlık yeniden süslenir
+    const ad = (h.firstChild && h.firstChild.nodeType === 3 ? h.firstChild.textContent : h.textContent).trim();
+    const T = KART_TEMA.find(([r]) => r.test(ad)); if (!T) return;
+    h.closest('.kart').classList.add('tk', 'c-' + T[2]);
+    h.insertAdjacentHTML('afterbegin', `<span class="rz">${simge(T[1])}</span>`);
+  });
+}
+let KART_SUSLE_BEKLE = false;
+new MutationObserver(() => { if (KART_SUSLE_BEKLE) return; KART_SUSLE_BEKLE = true; requestAnimationFrame(() => { KART_SUSLE_BEKLE = false; kartSusle(); }); })
+  .observe(document.body, {childList: true, subtree: true});
+kartSusle();
+// sayı kutusu: renkli şerit, simge, etiket, sayı, alt satır
+const sayiKutu = (renk, ikon, k, v, n) => `<div class="sayi c-${renk}"><span class="rz">${simge(ikon)}</span><div class="ic"><div class="k">${esc(k)}</div><div class="v">${v}</div>${n ? `<div class="n">${esc(n)}</div>` : ''}</div></div>`;
 
 baslat();
 </script>

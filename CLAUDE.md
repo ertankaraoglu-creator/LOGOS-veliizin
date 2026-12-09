@@ -40,7 +40,7 @@ ve LOGOS Disiplin'in (`../LOGOS DİSİPLİN/CLAUDE.md`) kuralları burada da ge�
   dilekçenin o gün ve sonraki günleri "bu izinle birlikte toplam"a eklenir (geçmiş günler e-Okul'da zaten sayılı, iki kez eklenmez; uyarılar da
   böyle sayar); Ayarlar'daki sınırlar ve kalan süre; "Velisi olarak öğrencimin yukarıdaki devamsızlık durumunu öğrendim." Tek kaynak
   `izin.devamsizlik_ozeti` + `devamsizlik_metni`; önizleme aynı yazıyı Api'den alır (`izin_onizle` → `devamsizlik`). Formda öğrencinin son
-  dilekçesindeki sayılar önerilir (`son_devamsizlik`, "Bunu yaz"); yeni dilekçede bölüm kapalı açılır. CSV'de iki sütun.
+  dilekçesindeki sayılar önerilir (`son_devamsizlik`, "Bunu yaz"); bölüm hep açık (09.12.2026; önceden yeni dilekçede kapalı açılıyordu). CSV'de iki sütun.
 - **Okul logosu**: Ayarlar › Okul (PNG / JPEG; uzun kenar 480 px, saydam kenar kırpılır; önizlemesi orada), dilekçenin sol üstüne basılır,
   `ayarlar.logo_goster` ile gizlenir. Öğrenci belgesine basılmaz (e-Okul'un belgesinde yok). Arayüz logoyu bir kez alır (`LOGO_VERI`).
 - **Fareyle üstüne gelme** (Ertan 03.11.2026 21:11: "kutucuklar biraz daha mavi ve belirgin şekilde öne doğru boyutlansın"): tıklanan küçük kutular
@@ -62,7 +62,9 @@ ve LOGOS Disiplin'in (`../LOGOS DİSİPLİN/CLAUDE.md`) kuralları burada da ge�
   uydurma adlar). Gerçek e-Okul PDF'leri depoya girmez; gerçek veriyle deneme yalnız Ertan'ın bilgisayarında, `gizli/` (gitignore).
   Kasa dosyaları (`*.lvk`) depoya girmez. Günlüğe (`gunluk.txt`) öğrenci bilgisi yazılmaz (`ana.hata_izi`).
 - **Veri en azlığı**: e-Okul genel listesinden yalnız ad soyad, okul no, doğum tarihi ve yeri, cinsiyet, anne baba adı, "Velisi Kim",
-  "Veli Adı Soyadı", sınıf / alan / dal; **fotoğraf yalnız kullanıcı isterse** (Ertan: "tabii ki kullanıcı isterse"). Kimlik numarası
+  "Veli Adı Soyadı", sınıf / alan / dal; fotoğraf (03.11'de "tabii ki kullanıcı isterse" denmişti; **09.12.2026'dan beri hep alınır**, Ertan 14:09: "fotoğrafları da al seçeneğini
+  gösterme, varsayılan olarak fotoğrafları almalı": seçenek yok, eski kasadaki `ayarlar.fotograf` okunmaz; elle yüklenen ya da kaldırılan
+  fotoğraf `foto_elle` ile korunur). Kimlik numarası
   "Fotoğraflı-Kimlik Bilgili Öğrenci Listesi"nden ya da elle (öğrenci belgesi için). Ev, gelir, ısınma, hastalık, kardeş, devamsızlık alanları
   okunmaz (`eokul.ETIKET` dışındakiler atılır; `eokul_sina` denetler). Yeni alan alınacaksa gerekçesi yazılır.
 - Ölçü (Disiplin'den, Ertan: "gizliliği fazla ciddiye alıyorsun, çok kasma"): kullanıcıya fazladan adım getiren güvenlik önlemi eklenmez.
@@ -113,5 +115,23 @@ ve LOGOS Disiplin'in (`../LOGOS DİSİPLİN/CLAUDE.md`) kuralları burada da ge�
 - Tarayıcı kipinde `dosya_sec` `{tarayici: true}` döner, arayüz yol kutusu açar (sınamalar yolu elle yazar).
 - Sınamalarda tarih: `izin_sina` Kasım 2026'ya sabit; `api_sina` / `ui_duman` bugünden geriye okul günü bulur (`okul_gunleri`). Gün
   `LV_BUGUN` / `LV_BUGUN_DOSYASI` ile değiştirilebilir (yalnız yıl ve istatistik için).
+- **Aynı harfli şubeler** (Ertan 09.12.2026: "bazı okullarda birden fazla A şubesi olabiliyor; biri AMP, öteki sınavlı ATP"; Disiplin 1.7.3'teki
+  kural): 1.0.x iki 9/A'yı tek anahtara (`9/A MUHASEBE VE FİNANSMAN`) koyuyor, ikinci listeyi yazınca ilkinin öğrencilerini sessizce 'ayrıldı'
+  yapıyordu (aramada çıkmıyorlardı; D9). Başlıkta alanın sonundaki ayraç ("… ALANI (SINAVLI)") dal değil ek (`baslik_coz` → `ek`); alanı saran
+  ayraç (sınıf listesi yazımı) atılır (`_dis_ayrac`). Anahtar `sinif_anahtari`: şube + alan + " (EK)" (eki olmayan şubenin anahtarı 1.0.x'teki
+  gibi); alanı ve eki aynı, yalnız programı farklı şubeler `program_ayir` ile " (ATP)" alır (`program_ayirt`), aynı aktarmada da kasadakiyle de.
+  `birlestir(mevcut, raporlar, mevcut_siniflar=)`: kasadaki 1.0.x kaydı önce bugünkü biçime (`_eski_bicim`), anahtarı değişen şube
+  `ozet['kaldir']`; `eokul_aktar` önce onları siler, sonra yazar, öğrencisi ve dilekçesi kalmayan şubeyi de siler (şubeler yalnız e-Okul'dan
+  gelir). Ad tek kuraldan, Python'da: ekranda `sube_kisa` ("9A-MF (sınavlı)", "10B-BT (ATP)"; kasada `kisa`), dilekçede `sinif_metni`
+  ("10/B (ATP)") + `alan_metni` ("Muhasebe ve Finansman (sınavlı)"); öğrenci belgesi e-Okul yazımıyla ("ATP - 10. Sınıf / B Şubesi", "… ALANI
+  (SINAVLI)"). Arayüz adları `_ogr_paket`'ten (`sinif_ad`, `alan_metni`, `sinif_kisa`) alır, kendisi kurmaz. Sınama `eokul_sina.AyniHarfSina`,
+  `api_sina.AyniHarfApi`; uydurma PDF'ler `eokul_ornek.ayni_harf`.
+- **Kart dili** (09.12.2026, Ertan: "Disiplin'de yaptığımızın aynısı"): `kartSusle()` her `.kart > h3:first-child`'a başlığına göre (`KART_TEMA`
+  [desen, simge, renk]) `tk` + `c-<renk>` ve başlığın başına `span.rz` simge koyar (MutationObserver; yeniden çizilen kart yeniden süslenir).
+  Simgeler `SIMGE` (`simge(ad)`), renk adları LOGOS'takilerle aynı. Yeni kart başlığı eklenince `KART_TEMA`'ya satır. Sayı kutuları
+  `sayiKutu(renk, simge, etiket, sayı, alt)`. Dilekçe ekranında arama kartının altında bugün / bu ay / bu yıl (`#dkSayilar`, `izinler`'den).
+  Alt eylem çubuğu iki satır (özet; düğmeler), eksik alan uyarısı ayrı satırda (`#dkUyari`). Bildirimler sağ altta.
+- **Devamsızlık bölümü hep açık** (Ertan 09.12.2026: "görünür yap"): `details` değil `div.ek.dev-kutu` (sarı kutu); boş bırakılırsa dilekçeye
+  yine girmez.
 - Çalıştırma: `python -m uygulama.ana` (pencere), `python -m uygulama.ana --tarayici 8767` (tarayıcı).
 - Sınama: `python -W ignore -m unittest sinama.kasa_sina sinama.eokul_sina sinama.izin_sina sinama.api_sina -v`, arayüz `python sinama/ui_duman.py [ekran_klasoru]`.

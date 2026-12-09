@@ -93,3 +93,79 @@ class EokulSina(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)
+
+
+class AyniHarfSina(unittest.TestCase):
+    """Aynı harfli şubeler (Ertan 09.12.2026: "bazı okullarda birden fazla A şubesi olabiliyor; biri AMP, öteki sınavlı ATP").
+    1.0.1'de iki şube tek anahtara düşüyor, ilk şubenin öğrencileri sessizce 'ayrıldı' oluyor ve aramada çıkmıyordu."""
+    @classmethod
+    def setUpClass(cls):
+        cls.d = tempfile.mkdtemp(prefix='lv-ayni-'); cls.y = EO.ayni_harf(cls.d)
+        cls.r = {k: E.oku(v) for k, v in cls.y.items()}
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.d, ignore_errors=True)
+
+    def test_baslik(self):
+        for m in ('ATP - 9. Sınıf / A Şubesi MUHASEBE VE FİNANSMAN ALANI (SINAVLI) 2026-2027 I. Dönem',
+                  'ATP - 9. Sınıf / A Şubesi (MUHASEBE VE FİNANSMAN ALANI (SINAVLI)) 2026-2027 I. Dönem'):
+            b = E.baslik_coz(m)
+            self.assertEqual((b['sinif'], b['alan'], b['dal'], b['ek'], b['program']), ('9/A', 'MUHASEBE VE FİNANSMAN', '', 'SINAVLI', 'ATP'))
+        b = E.baslik_coz('AMP - 11. Sınıf / A Şubesi (MUHASEBE VE FİNANSMAN ALANI) 2026-2027 I. Dönem')
+        self.assertEqual((b['alan'], b['dal'], b['ek']), ('MUHASEBE VE FİNANSMAN', '', ''))
+        b = E.baslik_coz('ATP - 12. Sınıf / B Şubesi BÜRO YÖNETİMİ ALANI (SINAVLI) - YÖNETİCİ ASİSTANLIĞI DALI 2026-2027 I. Dönem')
+        self.assertEqual((b['alan'], b['dal'], b['ek']), ('BÜRO YÖNETİMİ', 'YÖNETİCİ ASİSTANLIĞI', 'SINAVLI'))
+        self.assertEqual(E.sinif_anahtari(E.baslik_coz('AMP - 9. Sınıf / A Şubesi SAĞLIK HİZMETLERİ ALANI 2026-2027 I. Dönem')),
+                         '9/A SAĞLIK HİZMETLERİ')                                        # eski kasaların anahtarı değişmez
+
+    def test_okuma(self):
+        self.assertEqual({k: (len(r['ogrenciler']), r['uyarilar']) for k, r in self.r.items()}, {k: (6, []) for k in self.r})
+
+    def test_ek_ile_ayri(self):
+        ogr, S, oz = E.birlestir([], [self.r['MF'], self.r['MFS']])
+        self.assertEqual(sorted(c['kisa'] for c in S.values()), ['9A-MF', '9A-MF (sınavlı)'])
+        self.assertEqual((oz['ayrilan'], sum(o['durum'] == 'aktif' for o in ogr)), (0, 12))
+        c = S['9/A MUHASEBE VE FİNANSMAN (SINAVLI)']
+        self.assertEqual((E.sinif_metni(c), E.alan_metni(c)), ('9/A', 'Muhasebe ve Finansman (sınavlı)'))
+
+    def test_program_ile_ayri(self):
+        ogr, S, oz = E.birlestir([], [self.r['BTA'], self.r['BTT']])
+        self.assertEqual(sorted(S), ['10/B BİLİŞİM TEKNOLOJİLERİ (AMP)', '10/B BİLİŞİM TEKNOLOJİLERİ (ATP)'])
+        self.assertEqual(sorted(c['kisa'] for c in S.values()), ['10B-BT (AMP)', '10B-BT (ATP)'])
+        self.assertEqual((oz['ayrilan'], sum(o['durum'] == 'aktif' for o in ogr)), (0, 12))
+        c = S['10/B BİLİŞİM TEKNOLOJİLERİ (ATP)']; self.assertEqual((E.sinif_metni(c), E.alan_metni(c)), ('10/B (ATP)', 'Bilişim Teknolojileri'))
+        self.assertTrue(all(o['sinif'].endswith('(ATP)') for o in ogr if o['no'] >= 2301))
+
+    def test_ayri_aktarmalar(self):
+        """Önce AMP şubesi aktarılır, ertesi gün yalnız ATP'ninki: kasadaki şube programlı anahtara taşınır, kimse ayrılmaz."""
+        ogr, S, oz = E.birlestir([], [self.r['BTA']]); self.assertEqual(list(S), ['10/B BİLİŞİM TEKNOLOJİLERİ'])
+        ogr2, S2, oz2 = E.birlestir(ogr, [self.r['BTT']], mevcut_siniflar=S)
+        self.assertEqual(oz2['kaldir'], ['10/B BİLİŞİM TEKNOLOJİLERİ'])
+        self.assertEqual(sorted(S2), ['10/B BİLİŞİM TEKNOLOJİLERİ (AMP)', '10/B BİLİŞİM TEKNOLOJİLERİ (ATP)'])
+        self.assertEqual((oz2['ayrilan'], sum(o['durum'] == 'aktif' for o in ogr2)), (0, 12))
+        self.assertEqual({o['sinif'] for o in ogr2 if o['no'] < 2301}, {'10/B BİLİŞİM TEKNOLOJİLERİ (AMP)'})
+        S3 = {k: v for k, v in S2.items()}                     # üçüncü gün AMP yeniden: ayrılmış anahtara gelir
+        ogr3, S4, oz3 = E.birlestir(ogr2, [self.r['BTA']], mevcut_siniflar=S3)
+        self.assertEqual((list(S4), oz3['kaldir'], oz3['ayrilan']), (['10/B BİLİŞİM TEKNOLOJİLERİ (AMP)'], [], 0))
+
+    def test_eski_kayit_onarilir(self):
+        """1.0.1'in kasası: iki 9/A tek anahtarda, sınavlı şubenin eki dal sanılmış, AMP öğrencileri 'ayrıldı'. Yeniden aktarınca düzelir."""
+        k = '9/A MUHASEBE VE FİNANSMAN'
+        eski_S = {k: {'anahtar': k, 'sinif': '9/A', 'seviye': 9, 'sube': 'A', 'alan': 'MUHASEBE VE FİNANSMAN', 'dal': '(SINAVLI)', 'program': 'ATP',
+                      'program_ad': 'Anadolu Teknik Programı', 'kisa': '9A-MF', 'sayi': 6}}
+        eski = [dict(o, sinif=k, durum='ayrildi' if o['no'] < 2101 else 'aktif') for o in E.birlestir([], [self.r['MF'], self.r['MFS']])[0]]
+        ogr, S, oz = E.birlestir(eski, [self.r['MF'], self.r['MFS']], mevcut_siniflar=eski_S)
+        self.assertEqual(oz['kaldir'], [k]); self.assertEqual(sorted(S), [k, k + ' (SINAVLI)'])
+        self.assertEqual(S[k]['dal'], ''); self.assertEqual(sum(o['durum'] == 'aktif' for o in ogr), 12)
+        self.assertEqual({o['sinif'] for o in ogr if o['no'] >= 2101}, {k + ' (SINAVLI)'})
+        # yalnız sınavlı şube yeniden aktarılsa da eski kayıt yeni anahtara taşınır, AMP öğrencilerine dokunulmaz
+        ogr, S, oz = E.birlestir(eski, [self.r['MFS']], mevcut_siniflar=eski_S)
+        self.assertEqual((oz['kaldir'], list(S)), ([k], [k + ' (SINAVLI)']))
+        self.assertEqual(oz['ayrilan'], 0)                      # AMP öğrencileri zaten 'ayrıldı'ydı; AMP listesi aktarılınca kendi şubelerine dönerler
+        # önce yalnız AMP şubesi aktarılsa da sınavlı şubeyle karışmaz (programla ayrılmaz: eski kayıt önce sınavlı anahtara geçer)
+        o2, S2, oz2 = E.birlestir(eski, [self.r['MF']], mevcut_siniflar=eski_S)
+        self.assertEqual((sorted(S2), oz2['kaldir']), ([k, k + ' (SINAVLI)'], [k]))
+        kasa = {x: c for x, c in eski_S.items() if x not in oz['kaldir']}; kasa.update(S)      # eokul_aktar'ın yazdığı
+        ogr, S, oz = E.birlestir(ogr, [self.r['MF']], mevcut_siniflar=kasa)
+        self.assertEqual(sum(o['durum'] == 'aktif' for o in ogr), 12); self.assertEqual({o['sinif'] for o in ogr if o['no'] < 2101}, {k})

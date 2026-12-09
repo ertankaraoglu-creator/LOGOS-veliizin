@@ -22,6 +22,11 @@ Kapsam Ertan'ın (03.11.2026), sıra Claude'un; gerekçeler "Sıra" bölümünde
 - Ertan 0.1.1'i yanındaki PC'de inceledi ("güzel görünüyor"). İki düzeltme: açılış görselinde "LOGOS Disiplin" yazıyordu (yeni görsel,
   `acilis_uret.py`); fareyle üstüne gelince kutucuklar öne çıkıp maviye döner. Sürüm 1.0.0; aşağıdaki sıra 1.x'e kalır.
 
+## 1.1.0 (09.12.2026, Ertan 14:05-14:14: "Disiplin'de yaptığımızın aynısını veli izin için de")
+- Aynı harfli şubeler (AMP 9/A ve sınavlı ATP 9/A) ayrı: 1.0.x ikisini tek şubeye karıştırıp birinin öğrencilerini "ayrıldı" yapıyordu (D9).
+- Fotoğraflar her aktarmada alınır, seçenek yok (Ertan 14:09). Devamsızlık bölümü hep açık (Ertan 14:14).
+- Görünüm Ders Dağıtım / Disiplin kart diline geçti; görsel taramadaki dört kusur düzeldi (D10).
+
 ## Sıra
 1. **Okulda deneme (Ertan)**: gerçek PDF'lerle aktarma, bir günün dilekçeleri, yazıcıya doğrudan gönderme (Windows'ta `startfile(... 'print')`
    okulun PDF okuyucusuna bağlı; olmazsa "önce PDF açılsın" ayarı). Bulguları `raporlar/DENEYLER.md`'ye.
