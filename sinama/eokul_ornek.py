@@ -122,13 +122,86 @@ def kimlik_listesi(yol, siniflar=('9A', '10B'), n=10, tohum=1):
     c.showPage(); c.save(); return L
 
 
+def devamsizliklar(sinif, n=10, tohum=1):
+    """Deterministik uydurma devamsızlık: {no: {'d1': [s_oz, s_ozl, k_oz, k_ozl], 'd2': [...] | None}}. Karnedeki özürlü sistemdekinden az
+    olabilir (gerçek raporda 651 öğrencinin 339'unda böyle). Her sınıfta ilk öğrenci sınırı aşar (özürsüz 12,5), üçüncü II. dönemli."""
+    r = random.Random(f'dev-{sinif}-{tohum}'); out = {}
+    for i, o in enumerate(ogrenciler(sinif, n, tohum)):
+        oz = r.choice([0, 0.5, 1, 2, 3.5, 5]); ozl = r.choice([0, 1, 1.5, 3, 6.5]); kozl = max(0, ozl - r.choice([0, 0, 0.5, 1]))
+        if i == 0: oz, ozl, kozl = 12.5, 2.0, 1.5
+        d2 = [1.0, 2.0, 1.0, 1.5] if i == 2 else None
+        out[o['no']] = {'d1': [oz, ozl, oz, kozl], 'd2': d2}
+    return out
+
+
+def devamsizlik_raporu(yol, siniflar=('9A', '10B'), n=10, tohum=1, okul=None, sayfa_alti=760, tarih='15/12/2026 20:20:58', yabanci=True):
+    """OOK08001R010 Öğrenci Devamsızlık Toplamları (uygulama/devamsizlik.py'nin okuduğu düzen; konumlar gerçek rapordan). sayfa_alti:
+    satırların indiği en alt nokta (küçük verilirse öğrenci satırları sayfa sonunda bölünür). 9A'nın beşinci öğrencisinin adı sarılır
+    (soyadı Toplamlar satırında). yabanci: listede olmayan bir öğrenci (no 999) eklenir. Dönüş: {no: {ad, sistem, karne, basarisiz}}."""
+    from reportlab.pdfgen import canvas
+    from uygulama import eokul as E
+    _font(); okul = okul or OKUL; c = canvas.Canvas(yol, pagesize=(595.3, 841.9)); H = 841.9; sayfa_no = [0]; beklenen = {}
+
+    def y(t): return H - t
+    def sag(x1, t, s, f='LS', b=5.8): c.setFont(f, b); c.drawRightString(x1, y(t + 4.6), s)
+    def sol(x0, t, s, f='LS', b=5.8): c.setFont(f, b); c.drawString(x0, y(t + 4.6), s)
+
+    def basla(sinif):
+        sayfa_no[0] += 1
+        s = SINIFLAR[sinif]['baslik']; m = E.SUBE_BASLIK.match(s)
+        alan = (m.group('alan') or '').strip()
+        sinif_satiri = f"{m.group('y1')}-{m.group('y2')} Öğretim Yılı " + (f"{m.group('prog')} - " if m.group('prog') else '') + \
+                       f"{m.group('sev')}. Sınıf / {m.group('sube')} Şubesi" + (f" ({alan})" if alan and not alan.startswith('(') else (f' {alan}' if alan else ''))
+        for t, metin in ((23.2, 'T.C.'), (35.2, f"{E.buyuk(okul['il'])} VALİLİĞİ"), (47.2, f"{okul['ilce']} / {okul['ad']} Müdürlüğü"), (59.2, sinif_satiri),
+                         (71.2, 'Öğrenci Devamsızlık Toplamları')):
+            c.setFont('LS', 8.3); c.drawCentredString(297, y(t + 7), metin)
+        c.setFont('LSB', 4.9); c.drawString(338.5, y(102), 'Sisteme Kayıt Edilen'); c.drawString(445.1, y(102), '*Başarı Durumunu Etkileyen (Karne)')
+        for x, ad in ((49.1, 'NUMARASI'), (93.3, 'ADI'), (104.3, 'SOYADI'), (284.2, 'DÖNEMİ'), (317.0, 'ÖZÜRSÜZ'), (358.0, 'ÖZÜRLÜ'), (391.2, 'TOPLAM'),
+                      (450.7, 'ÖZÜRSÜZ'), (492.5, 'ÖZÜRLÜ'), (533.8, 'TOPLAM')):
+            c.drawString(x, y(112.5), ad)
+        c.setLineWidth(.8); c.line(36, y(94.4), 576, y(94.4)); c.line(36, y(116.2), 576, y(116.2))
+        return 119.5
+
+    def bitir_sayfa():
+        c.setFont('LS', 9); c.drawString(380, y(790), tarih.replace(' ', '      ')); c.setFont('LSB', 8.8); c.drawRightString(560, y(790), str(sayfa_no[0])); c.showPage()
+
+    def satir(t, etiket, s_oz, s_ozl, k_oz, k_ozl, nokta, no=None, ad='', basarisiz=False):
+        f = (lambda v: f'{v:.1f}'.replace('.', ',')) if not nokta else (lambda v: f'{v:.1f}')
+        if no is not None: sag(77.0, t, str(no))
+        if ad: sol(92.2, t, ad)
+        if basarisiz: sol(91.5, t, '* Devamsızlıktan Başarısız', 'LSB')
+        sol(281.2, t, etiket, 'LSB' if etiket.startswith('Toplam') else 'LS')
+        for x1, v in ((345.2, s_oz), (376.7, s_ozl), (410.9, s_oz + s_ozl), (470.2, k_oz), (512.5, k_ozl), (551.5, k_oz + k_ozl)):
+            sag(x1, t, f(v))
+
+    for sinif in siniflar:
+        t = basla(sinif); D = devamsizliklar(sinif, n, tohum); L = list(ogrenciler(sinif, n, tohum))
+        if yabanci and sinif == siniflar[-1]: L.append({'no': 999, 'ad': 'LİSTEDE OLMAYAN ÖĞRENCİ'}); D[999] = {'d1': [1.0, 0, 1.0, 0], 'd2': None}
+        for i, o in enumerate(L):
+            d = D[o['no']]; ds = [('I.Dönem', d['d1'])] + ([('II.Dönem', d['d2'])] if d['d2'] else [])
+            top = [sum(x[j] for _, x in ds) for j in range(4)]
+            bas = top[2] > 10 or (top[2] + top[3]) > 30
+            sarili = sinif == '9A' and i == 4 and len(o['ad'].split()) >= 2
+            ad1 = ' '.join(o['ad'].split()[:-1]) if sarili else o['ad']; ad2 = o['ad'].split()[-1] if sarili else ''
+            for j, (et, x) in enumerate(ds):
+                if t > sayfa_alti: bitir_sayfa(); t = basla(sinif)
+                satir(t, et, *x, nokta=False, no=o['no'] if j == 0 else None, ad=ad1 if j == 0 else ''); t += 11.1
+            if t > sayfa_alti: bitir_sayfa(); t = basla(sinif)
+            satir(t, 'Toplamlar:', *top, nokta=True, ad=ad2, basarisiz=bas); t += 12.05
+            beklenen[o['no']] = {'ad': o['ad'], 'sistem': [top[0], top[1], top[0] + top[1]], 'karne': [top[2], top[3], top[2] + top[3]], 'basarisiz': bas,
+                                 'donem': len(ds)}
+        bitir_sayfa()
+    c.save(); return beklenen
+
+
 def uret(klasor, fotograf=True):
     """Sınamaların kullandığı takım: 9A (10 öğrenci), 10B (8), AL 11C (6), kimlik listesi (9A + 10B)."""
     os.makedirs(klasor, exist_ok=True)
     a = os.path.join(klasor, '9a.pdf'); b = os.path.join(klasor, '10b.pdf'); c = os.path.join(klasor, '11c.pdf'); k = os.path.join(klasor, 'kimlik.pdf')
     genel_liste(a, '9A', 10, fotograf, bos_foto=(905,)); genel_liste(b, '10B', 8, fotograf); genel_liste(c, 'AL', 6, fotograf)
     kimlik_listesi(k, ('9A', '10B'))
-    return {'9A': a, '10B': b, 'AL': c, 'kimlik': k}
+    d = os.path.join(klasor, 'devamsizlik.pdf'); devamsizlik_raporu(d, ('9A', '10B'), n=10, sayfa_alti=330)
+    return {'9A': a, '10B': b, 'AL': c, 'kimlik': k, 'devamsizlik': d}
 
 
 def ayni_harf(klasor, fotograf=False):

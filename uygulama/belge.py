@@ -7,6 +7,8 @@ Dilekçe: eski tek dosyalı HTML'deki kağıt düzeni: logo, antet (T.C. / KAYMA
 dilekçe cümlesi, bilgi tablosu, dilekçeyi verenin imzası, okul idaresinin onay kutusu, altta kayıt no.
 Öğrenci belgesi: e-Okul'un "Öğrenci Belgesi" düzeni (Ertan 03.11.2026): antet, ÖĞRENCİ BELGESİ, alanlar, sağda fotoğraf, iki cümle,
 müdür yardımcısı ve okul müdürü imzaları.
+Devamsızlık mektubu (Ertan 15.12.2026): tek A4; antet, öğrenci, dönem dönem devamsızlık, sınır ve kalan, değerlendirme, yönetmelik hükümleri,
+velinin beyanı ve okul idaresinin imzası (`mektup`; metinler devamsizlik.py'de). Siyah beyaz yazıcıya uygun renkler.
 """
 import base64, datetime, io, os, re, subprocess, sys, time
 from xml.sax.saxutils import escape
@@ -19,7 +21,7 @@ from reportlab.lib.units import mm
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.platypus import Image, KeepTogether, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from reportlab.platypus import Flowable, Image, KeepInFrame, KeepTogether, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 from uygulama import eokul as E, izin as IZ, ogrenci as OG, yerel, surum
 
@@ -257,6 +259,184 @@ def ogrenci_belgesi(yol, okul, ayarlar, ogrenci, sinif, tarih, kisi=None):
         pass
     _kaydet(doc, akis, gecici, yol, alt)
     return yol
+
+
+# ------------------------------------------------------------------ devamsızlık mektubu
+# Okullar çoğu zaman siyah beyaz yazıcıdan çıkarır (Ertan 15.12.2026: "renkli yazılar silik çıkmasın"): yazı renkleri griye çevrilince de koyu
+# kalır (parlaklık ≤ %35: lacivert %22, turuncu %31, kırmızı %29, ikincil gri %33); zeminler açık, çizgiler orta gri. Durumun anlamı renkte
+# değil yazıda ("Değerlendirme: Sınırı aştı"). Sınama: api_sina mektubun siyah beyaz görüntüsünde yazının koyuluğunu ölçer.
+LACIVERT = colors.HexColor('#1f3a75'); ZEMIN = colors.HexColor('#eef2f8'); KENAR = colors.HexColor('#7b879c'); IKINCIL = colors.HexColor('#4b5563')
+DURUM_RENK = {'normal': ('#1f3a75', '#f3f6fb'), 'yaklasti': ('#9a3412', '#fff7ed'), 'sinirda': ('#b91c1c', '#fef2f2'), 'asti': ('#b91c1c', '#fef2f2')}
+
+
+class _Baslik(Flowable):
+    """Ortalanmış, harf aralıklı başlık ve altında ince çift çizgi (resmî ama özenli). k: boyut katsayısı."""
+    def __init__(self, metin, alt, k=1.0):
+        super().__init__(); self.metin, self.alt, self.k = metin, alt, k; self.en = 0; self.height = 13.5 * mm * k
+
+    def wrap(self, en, *a): self.en = en; return en, self.height
+
+    def draw(self):
+        c = self.canv; k = self.k; c.setFillColor(LACIVERT); c.setFont(FONT_B, 13.5 * k)
+        c.drawCentredString(self.en / 2, 7.8 * mm * k, self.metin, charSpace=1.6 * k)
+        c.setFont(FONT, 8.5 * k); c.setFillColor(IKINCIL); c.drawCentredString(self.en / 2, 3.8 * mm * k, self.alt)
+        c.setStrokeColor(LACIVERT); c.setLineWidth(1.1); c.line(0, 1.5 * mm * k, self.en, 1.5 * mm * k)
+        c.setLineWidth(.35); c.line(0, .6 * mm * k, self.en, .6 * mm * k)
+
+
+def _gun(n):
+    n = float(n); return (str(int(n)) if n == int(n) else str(n).replace('.', ',')) + ' gün'
+
+
+def _mektup_akisi(okul, ayarlar, M, logo, G, k=1.0):
+    """Bir mektubun akışı. G: kullanılabilir genişlik (pt). k: yazı, boşluk ve dolgu katsayısı; mektup() sayfaya sığana kadar küçültür
+    (sütun genişlikleri değişmez, yalnız yazı ve boşluklar küçülür: tablolar yazıyla aynı genişlikte kalır)."""
+    def S(boy, kalin=False, hiza=TA_LEFT, satir=None, **x):
+        return st(boy * k, kalin, hiza, satir=(satir or boy * 1.35) * k, **{a: (b * k if a in ('once', 'sonra', 'girinti') else b) for a, b in x.items()})
+    def P(metin, *a, **x): return Paragraph(metin, S(*a, **x))
+    def bosluk(v): return Spacer(1, v * mm * k)
+    def dolgu(ust, alt, sol=None, sag=None):
+        L = [('TOPPADDING', (0, 0), (-1, -1), ust * mm * k), ('BOTTOMPADDING', (0, 0), (-1, -1), alt * mm * k)]
+        if sol is not None: L.append(('LEFTPADDING', (0, 0), (-1, -1), sol * mm))
+        if sag is not None: L.append(('RIGHTPADDING', (0, 0), (-1, -1), sag * mm))
+        return L
+    def bolum(metin, sag=''):
+        return P(f'<font name="{FONT_B}" color="#1f3a75">{e(metin)}</font>' + (f'  <font size="{8 * k:.2f}" color="#4b5563">{e(sag)}</font>' if sag else ''),
+                 9, satir=12, once=3 * mm, sonra=1.3 * mm)
+
+    A = antet(okul)
+    T = Table([[_logo(logo, ayarlar), P('<br/>'.join(e(x) for x in A), 11.5, True, TA_CENTER, satir=15),
+                P(IZ.tarih_kisa(M['tarih']), 10.5, hiza=TA_RIGHT)]], colWidths=[G * .15, G * .7, G * .15])
+    T.setStyle(TableStyle([('VALIGN', (0, 0), (-1, -1), 'TOP'), ('LEFTPADDING', (0, 0), (-1, -1), 0), ('RIGHTPADDING', (0, 0), (-1, -1), 0),
+                           ('TOPPADDING', (0, 0), (-1, -1), 0), ('BOTTOMPADDING', (0, 0), (-1, -1), 0)]))
+    akis = [T, bosluk(4.5), _Baslik('ÖĞRENCİ DEVAMSIZLIK DURUMU BİLDİRİMİ', 'Ortaöğretim Kurumları Yönetmeliği md. 36 gereğince veli bilgilendirmesi', k),
+            bosluk(3)]
+    o = M['ogrenci']; v = M['veli']
+    akis.append(P('Sayın Veli,', 11, satir=15))
+    akis.append(P(f"Velisi bulunduğunuz, aşağıda bilgileri yazılı öğrencimizin e-Okul sisteminde <b>{e(IZ.tarih_uzun(M['rapor_tarihi']))}</b> "
+                  "tarihi itibarıyla kayıtlı devamsızlık durumu ve devamsızlıkla ilgili yönetmelik hükümleri aşağıda bilgilerinize sunulmuştur.",
+                  10.5, hiza=TA_JUSTIFY, girinti=10 * mm, satir=14.5, once=1 * mm))
+    # öğrenci
+    H = [[P('Adı soyadı', 9.5, True, satir=12), P(e(o['ad']), 10.5, True, satir=13), P('Okul no', 9.5, True, satir=12), P(e(o['no']), 10.5, satir=13)],
+         [P('Sınıfı', 9.5, True, satir=12), P(e(o['sinif']), 10.5, satir=13), P('Alanı / dalı', 9.5, True, satir=12), P(e(o.get('alan') or '-'), 10, satir=12.5)]]
+    T = Table(H, colWidths=[G * .17, G * .38, G * .16, G * .29])
+    T.setStyle(TableStyle([('GRID', (0, 0), (-1, -1), .5, KENAR), ('BACKGROUND', (0, 0), (0, -1), ZEMIN), ('BACKGROUND', (2, 0), (2, -1), ZEMIN),
+                           ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'), *dolgu(1.1, 1.2, 2.4)]))
+    akis += [bolum('ÖĞRENCİ'), T]
+    # devamsızlık tablosu
+    Sn = M['sinir']; D = M['durum']
+    def h(x, kalin=False, renk=colors.black, boy=10.5): return P(x, boy, kalin, TA_CENTER, satir=13, renk=renk)
+    R = [[h(x, True, colors.white, 9.5) for x in ('Dönem', 'Özürsüz', 'Özürlü', 'Toplam')]]
+    R += [[h(ad), h(_gun(d['ozursuz'])), h(_gun(d['ozurlu'])), h(_gun(d['toplam']))] for ad, d in M['donemler']]
+    t = M['toplam']
+    R.append([h('Toplam', True), h(_gun(t['ozursuz']), True), h(_gun(t['ozurlu']), True), h(_gun(t['toplam']), True)])
+    R.append([h('Yönetmelikteki sınır', boy=9.5), h(_gun(Sn['ozursuz'])), h('—'), h(_gun(Sn['toplam']))])
+    def kalan(n): return f'aşıldı ({_gun(-n)})' if n < 0 else _gun(n)
+    kr = colors.HexColor(DURUM_RENK[D['kod']][0])
+    R.append([h('Kalan süre', boy=9.5), h(kalan(D['kalan_ozursuz']), True, kr if D['kalan_ozursuz'] <= 3 else colors.black), h('—'),
+              h(kalan(D['kalan_toplam']), True, kr if D['kalan_toplam'] <= 5 else colors.black)])
+    n = len(R)
+    T = Table(R, colWidths=[G * .31, G * .23, G * .23, G * .23])
+    T.setStyle(TableStyle([('GRID', (0, 0), (-1, -1), .5, KENAR), ('BACKGROUND', (0, 0), (-1, 0), LACIVERT), ('BACKGROUND', (0, n - 3), (-1, n - 3), ZEMIN),
+                           ('LINEABOVE', (0, n - 3), (-1, n - 3), 1, LACIVERT), ('LINEABOVE', (0, n - 2), (-1, n - 2), 1, LACIVERT),
+                           ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'), *dolgu(.9, 1)]))
+    akis += [bolum('DEVAMSIZLIK DURUMU', '(gün; başarı durumunu etkileyen, karneye yansıyan devamsızlık)'), T]
+    if M.get('sistem_notu'): akis.append(P(e(M['sistem_notu']), 8, renk=IKINCIL, satir=10.5, once=1 * mm))
+    renk, zemin = DURUM_RENK[D['kod']]
+    kutu = Table([[P(f'<font name="{FONT_B}" color="{renk}">Değerlendirme: {e(M["durum_ad"])}</font><br/>{e(M["durum_cumlesi"])}', 10, satir=13.2)]], colWidths=[G])
+    kutu.setStyle(TableStyle([('BACKGROUND', (0, 0), (-1, -1), colors.HexColor(zemin)), ('LINEBEFORE', (0, 0), (0, -1), 3, colors.HexColor(renk)),
+                              *dolgu(1.8, 2, 3.5, 3)]))
+    akis += [bosluk(2), kutu]
+    # yönetmelik
+    Y = [[P(f'{i}.', 8.8, True, satir=11, renk=LACIVERT), P(f'{e(m)} <font color="#4b5563">({e(d)})</font>', 8.8, hiza=TA_JUSTIFY, satir=11)]
+         for i, (d, m) in enumerate(M['hukumler'], 1)]
+    T = Table(Y, colWidths=[G * .04, G * .96])
+    T.setStyle(TableStyle([('VALIGN', (0, 0), (-1, -1), 'TOP'), ('LEFTPADDING', (0, 0), (-1, -1), 0), ('RIGHTPADDING', (0, 0), (-1, -1), 0), *dolgu(.35, .45)]))
+    akis += [bolum('YÖNETMELİK HÜKÜMLERİ', '(MEB Ortaöğretim Kurumları Yönetmeliği)'), T]
+    # imzalar: velinin beyanı (solda, iki sütunlu alanlar) ve okul idaresi (sağda)
+    GV = G * .66 - 7 * mm                                                   # veli kutusunun iç genişliği
+    def et(x): return P(e(x), 8.5, renk=IKINCIL, satir=11.5)
+    def de(x, kalin=False): return P(x, 10, kalin, satir=12.5)
+    nokta = '<font color="#9ca3af">' + '.' * 34 + '</font>'
+    ad = (f'<b>{e(v["ad"])}</b>' if v.get('ad') else nokta) + f' <font color="#1f2937">(öğrencinin {e(v["yakinlik"])})</font>'
+    F = [[et('Adı soyadı'), de(ad), '', '']]; tam = [0]                      # tam: dört sütuna yayılan satırlar
+    if v.get('tc') or v.get('tel'): F.append([et('T.C. kimlik no'), de(e(v.get('tc') or '-')), et('Cep telefonu'), de(e(v.get('tel') or '-'))])
+    if v.get('adres'): tam.append(len(F)); F.append([et('Adres'), de(e(v['adres'])), '', ''])
+    F.append([et('Tarih'), de(e(IZ.tarih_kisa(M['imza_tarihi'])) if M.get('imza_tarihi') else '<font color="#4b5563">.... / .... / 20....</font>'), et('İmza'), de('')])
+    alanlar = Table(F, colWidths=[GV * .21, GV * .3, GV * .19, GV * .3])
+    sty = [('VALIGN', (0, 0), (-1, -1), 'TOP'), ('LEFTPADDING', (0, 0), (-1, -1), 0), ('RIGHTPADDING', (0, 0), (-1, -1), 1.5 * mm), *dolgu(.8, .8),
+           ('TOPPADDING', (0, -1), (-1, -1), 5 * mm * k), ('LINEBELOW', (3, -1), (3, -1), .5, KENAR)] + [('SPAN', (1, i), (3, i)) for i in tam]
+    alanlar.setStyle(TableStyle(sty))
+    veli = [P(f'<font name="{FONT_B}" color="#1f3a75">VELİNİN BEYANI</font>', 9, satir=12),
+            P('Öğrencimin yukarıdaki devamsızlık durumunu ve yönetmelik hükümlerini okudum, anladım.', 10, True, satir=13, once=.8 * mm, sonra=1.5 * mm),
+            alanlar]
+    d = M['duzenleyen']
+    idare = [P(f'<font name="{FONT_B}" color="#1f3a75">OKUL İDARESİ</font>', 9, satir=12), bosluk(13),
+             P(e(d.get('ad') or '') or '&nbsp;', 10.5, True, TA_CENTER, satir=13), P(e(d.get('unvan') or 'Müdür Yardımcısı'), 10, hiza=TA_CENTER, satir=13),
+             P('İmza / Mühür', 8.5, hiza=TA_CENTER, renk=IKINCIL, satir=11, once=.8 * mm)]
+    T = Table([[veli, idare]], colWidths=[G * .66, G * .34])
+    T.setStyle(TableStyle([('BOX', (0, 0), (0, 0), .6, KENAR), ('BOX', (1, 0), (1, 0), .6, KENAR), ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+                           *dolgu(2.4, 2.8, 3.5, 3.5)]))
+    akis += [bosluk(3.5), T]
+    return akis
+
+
+def _yukseklik(akis, en):
+    from reportlab.pdfgen.canvas import Canvas
+    c = Canvas(io.BytesIO()); t = 0
+    for f in akis:
+        w, h = f.wrapOn(c, en, 10_000); t += h + f.getSpaceBefore() + f.getSpaceAfter()
+    return t
+
+
+def _sigdir(okul, ayarlar, M, logo, G, Y):
+    """Mektubu tek sayfaya sığdıran katsayı: önce olduğu gibi; uzarsa yazı ve boşluklar adım adım küçülür (en çok %22)."""
+    k = 1.0
+    while True:
+        akis = _mektup_akisi(okul, ayarlar, M, logo, G, k)
+        if k <= .78 or _yukseklik(akis, G) <= Y: return akis
+        k = round(k - .03, 2)
+
+
+def mektup(hedef, okul, ayarlar, mektuplar, logo=None):
+    """Devamsızlık mektubu (Ertan 15.12.2026; "tek A4'te işi bitirmeliyiz"): her mektup TEK A4 sayfa. Uzun mektupta yazı ve boşluklar
+    küçülür (_sigdir); son çare KeepInFrame. mektuplar: bir mektup (dict) ya da liste (toplu yazdırma: her biri ayrı sayfa). hedef: dosya
+    yolu ya da BytesIO (önizleme). Mektup alanları Api._mektup_hazirla'da."""
+    fontlar()
+    L = mektuplar if isinstance(mektuplar, list) else [mektuplar]
+    yol = hedef if isinstance(hedef, str) else None
+    if yol: os.makedirs(os.path.dirname(yol), exist_ok=True)
+    gecici = (yol + '.yaziliyor') if yol else hedef
+    sol, sag, ust, alt_ = 20 * mm, 20 * mm, 13 * mm, 15 * mm
+    doc = SimpleDocTemplate(gecici, pagesize=A4, leftMargin=sol, rightMargin=sag, topMargin=ust, bottomMargin=alt_,
+                            title='Öğrenci devamsızlık durumu bildirimi', author=surum.AD, subject=okul.get('ad') or '')
+    G = A4[0] - sol - sag - 12; Y = A4[1] - ust - alt_ - 12 - 2          # çerçevenin iç alanı (6 pt dolgu)
+    akis = []
+    for i, M in enumerate(L):
+        if i: akis.append(PageBreak())
+        akis.append(KeepInFrame(0, 0, _sigdir(okul, ayarlar, M, logo, G, Y), mode='shrink'))
+    nolar = [M.get('kayit_no') if ayarlar.get('kayit_no_goster', True) else '' for M in L]
+    zaman = time.strftime('%d.%m.%Y %H:%M')
+
+    def alt(c, d):
+        c.saveState(); c.setFont(FONT, 7.5); c.setFillColor(IKINCIL)
+        no = nolar[min(c.getPageNumber(), len(nolar)) - 1]
+        if no: c.drawString(sol, 9 * mm, f'Kayıt no: {no}')
+        c.drawRightString(A4[0] - sag, 9 * mm, f'{surum.AD} · {zaman}'); c.restoreState()
+    if yol: _kaydet(doc, akis, gecici, yol, alt)
+    else: doc.build(akis, onFirstPage=alt, onLaterPages=alt)
+    return hedef
+
+
+def pdf_resmi(bayt, olcek=1.45):
+    """PDF'in ilk sayfası → PNG data URL (önizleme; pypdfium2 pakette)."""
+    import pypdfium2 as pdfium
+    pdf = pdfium.PdfDocument(bayt)
+    try:
+        im = pdf[0].render(scale=olcek).to_pil()
+        b = io.BytesIO(); im.save(b, 'PNG'); return 'data:image/png;base64,' + base64.b64encode(b.getvalue()).decode('ascii')
+    finally:
+        pdf.close()
 
 
 # ------------------------------------------------------------------ yazdırma ve açma

@@ -7,14 +7,15 @@
 Arayüz JS'i `api.cagir(ad, ...args)` ile konuşur: pencerede window.pywebview.api, tarayıcıda fetch('/api/ad').
 Güvenlik Python'dadır, arayüzde değil: kasa kilitliyken veri okuyan ya da değiştiren her çağrı burada reddedilir.
 
-Kasadaki veri: {okul, ayarlar, okul_logo, yil (etkin öğretim yılı), yillar {yıl: {ogrenciler, siniflar, izinler, belgeler, sayac, eokul}},
-guvenlik, meta}. Yıl: dilekçeler ve öğrenci listesi öğretim yılına bağlı; "yeni yıl" eski yılı arşivde okunur bırakır.
+Kasadaki veri: {okul, ayarlar, okul_logo, yil (etkin öğretim yılı), yillar {yıl: {ogrenciler, siniflar, izinler, belgeler, sayac, eokul,
+devamsizlik, mektuplar}}, guvenlik, meta}. devamsizlik: e-Okul'un devamsızlık raporundan {rapor, ogrenciler {no: sayılar}} (devamsizlik.py). Yıl: dilekçeler ve öğrenci listesi öğretim yılına bağlı; "yeni yıl" eski yılı arşivde okunur bırakır.
 """
-import argparse, base64, contextlib, datetime, functools, hashlib, json, os, re, sys, threading, time, traceback
+import argparse, base64, contextlib, datetime, functools, hashlib, io, json, os, re, sys, threading, time, traceback
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, KOK)
 from uygulama import kasa as K, yerel, surum, eokul as E, izin as IZ, ogrenci as OG, belge as BL, istatistik as IS, isgunu, gelistirici as GL
+from uygulama import devamsizlik as DV
 
 DENEME_HAKKI = 5        # art arda bu kadar yanlış şifreden sonra
 BEKLEME_SN = 30         # bu kadar beklenir
@@ -24,7 +25,8 @@ YAKINLIK = ('Anne', 'Baba', 'Vasi', 'Diğer')
 VARSAYILAN_AYARLAR = {'kilit_dakika': KILIT_DAKIKA, 'onay_kutusu': True, 'onay_ad': '', 'onay_unvan': 'Müdür Yardımcısı',
                       'belge_mudur': '', 'belge_mudur_yrd': '', 'belge_burslu': '- / -', 'dilekce_konu': IZ.VARSAYILAN_KONU,
                       'dilekce_metin': IZ.VARSAYILAN_METIN, 'logo_goster': True, 'kayit_no_goster': True, 'kapali_gunler': [],
-                      'sinir_ozursuz': 10, 'sinir_toplam': 30, 'yazdirma': 'ac'}
+                      'sinir_ozursuz': 10, 'sinir_toplam': 30, 'yazdirma': 'ac', 'mektup_ad': '', 'mektup_unvan': ''}
+# mektup_ad / mektup_unvan: devamsızlık mektubunu imzalayan (boşsa dilekçedeki onaylayan: onay_ad / onay_unvan)
 # Fotoğraf seçeneği yok (Ertan 09.12.2026: "varsayılan olarak fotoğrafları almalı"): e-Okul aktarımı fotoğrafları hep alır; eski kasadaki
 # ayarlar.fotograf okunmaz.
 # yazdirma: 'ac' önce PDF açılır, yazdırma okuyucudan (yazıcı, yön, kopya orada; varsayılan, Ertan 04.11.2026: doğrudan yazdırmada kağıt
@@ -40,7 +42,8 @@ def yeni_veri(okul):
 
 
 def yeni_yil_verisi():
-    return {'ogrenciler': [], 'siniflar': {}, 'izinler': [], 'belgeler': [], 'sayac': {'izin': 0, 'belge': 0}, 'eokul': {}}
+    return {'ogrenciler': [], 'siniflar': {}, 'izinler': [], 'belgeler': [], 'sayac': {'izin': 0, 'belge': 0, 'mektup': 0}, 'eokul': {},
+            'devamsizlik': {}, 'mektuplar': []}
 
 
 def _ayar_yaz(**k):
@@ -60,7 +63,7 @@ def disari(f=None, kilitsiz=False):
                 return f(self, *a, **k)
             except K.Hata as e:
                 return {'hata': str(e), 'kilit': isinstance(e, KilitliHata)}
-            except (E.Hata, IZ.Hata, OG.Hata, BL.Hata, isgunu.Hata) as e:
+            except (E.Hata, IZ.Hata, OG.Hata, BL.Hata, isgunu.Hata, DV.Hata) as e:
                 r = {'hata': str(e)}
                 if getattr(e, 'alan', None): r['alan'] = e.alan
                 return r
@@ -95,6 +98,7 @@ class Api:
         self._son_etkinlik = time.time(); self._oto_kilit = False
         self._pencere = None; self._bagli = False
         self._eokul = None          # okunmuş, henüz kasaya yazılmamış e-Okul aktarımı (kilitlenince silinir)
+        self._devam = None          # okunmuş, henüz kasaya yazılmamış devamsızlık raporu (kilitlenince silinir)
         threading.Thread(target=self._bekci, daemon=True).start()
 
     # ------------------------------------------------------------ iç
@@ -129,7 +133,7 @@ class Api:
             with self._is:
                 k = self._kasa; dk = self._kilit_dakika()
                 if k and k.acik and dk and time.time() - self._son_etkinlik > dk * 60:
-                    k.kilitle(); self._eokul = None; self._oto_kilit = True; yerel.gunluk('otomatik kilit')
+                    k.kilitle(); self._eokul = None; self._devam = None; self._oto_kilit = True; yerel.gunluk('otomatik kilit')
 
     def _okul(self):
         return dict(self._kasa.veri.get('okul') or {}) if self._kasa and self._kasa.acik else {}
@@ -168,7 +172,8 @@ class Api:
                     alan_metni=E.alan_metni(s, o.get('dal') or s.get('dal') or ''),
                     izin_sayisi=len(izinler), izin_gun=sum(float(i.get('toplam') or 0) for i in izinler), yas=OG.yas(o),
                     veli_adaylari=OG.veli_adaylari(o),
-                    son_devamsizlik=dict(son['devamsizlik'], tarih=son['tarih'], id=son['id']) if son else None)
+                    son_devamsizlik=dict(son['devamsizlik'], tarih=son['tarih'], id=son['id']) if son else None,
+                    eokul_devamsizlik=self._devam_paket(o, Y), devam_durumu=o.get('devam_durumu') or 'genel')
 
     # ------------------------------------------------------------ geliştiriciden kurtarma (gelistirici.py; Disiplin'deki gibi)
     @staticmethod
@@ -320,7 +325,7 @@ class Api:
     @disari
     def kilitle(self):
         if self._kasa: self._kasa.kilitle()
-        self._eokul = None; self._oto_kilit = False; isgunu.ek_ayarla([])
+        self._eokul = None; self._devam = None; self._oto_kilit = False; isgunu.ek_ayarla([])
         return {'ok': True}
 
     # ------------------------------------------------------------ okul, ayarlar, yıl
@@ -592,7 +597,7 @@ class Api:
 
     # ------------------------------------------------------------ dilekçe
     def _izin_hazirla(self, izin):
-        Y = self._Y(); d = IZ.duzelt(izin); o = self._ogr(d['ogrenci_no'], Y); s = self._sinif(o, Y); a = self._ayarlar()
+        Y = self._Y(); d = IZ.duzelt(izin); o = self._ogr(d['ogrenci_no'], Y); s = self._sinif(o, Y); a = self._dilekce_ayarlari(o)
         onceki = [i for i in Y['izinler'] if str(i['ogrenci_no']) == str(o['no']) and not i.get('silindi') and i.get('id') != izin.get('id')]
         metin = IZ.metin(a.get('dilekce_metin'), d, {'ad': o['ad'], 'sinif': s['sinif'], 'no': o['no']})
         return d, o, s, {'metin': metin, 'tarihler': IZ.tarihler_cumlesi(d['gunler']), 'toplam_metni': IZ.toplam_metni(d['toplam']),
@@ -601,6 +606,11 @@ class Api:
                          'yon': d['yon'], 'antet': BL.antet(self._okul(), hitap=True), 'konu': a.get('dilekce_konu') or IZ.VARSAYILAN_KONU,
                          'tarih_uzun': IZ.tarih_uzun(d['tarih']), 'ogrenci': self._ogr_paket(o, Y) | {'foto': None},
                          'devamsizlik': self._devamsizlik_paket(d, a)}
+
+    def _dilekce_ayarlari(self, o):
+        """Ayarlar; devamsızlık sınırları öğrencinin durumuna göre (md. 36/5-b özel durumu mektup sayfasında seçildiyse)."""
+        S = self._ogr_sinirlari(o)
+        return dict(self._ayarlar(), sinir_ozursuz=S['ozursuz'], sinir_toplam=S['toplam'])
 
     @staticmethod
     def _devamsizlik_paket(d, a):
@@ -640,7 +650,7 @@ class Api:
 
     def _dilekce_pdf(self, kayit, o, s):
         yol = os.path.join(BL.klasor(kayit['yil']), 'Dilekçeler', BL.dosya_adi(f"{kayit['no']:04d} {o['no']} {OG.ad_kisa(o)} {kayit['tarih']}") + '.pdf')
-        BL.dilekce(yol, self._okul(), self._ayarlar(), kayit, o, s, self._kasa.veri.get('okul_logo'))
+        BL.dilekce(yol, self._okul(), self._dilekce_ayarlari(o), kayit, o, s, self._kasa.veri.get('okul_logo'))
         return yol
 
     def _yazdir(self, yol):
@@ -738,6 +748,239 @@ class Api:
     def belge_sil(self, id):
         k = self._acik(); self._dokun(); Y = self._Y()
         Y['belgeler'] = [b for b in Y['belgeler'] if b.get('id') != id]; k.kaydet(); return {'ok': True}
+
+    # ------------------------------------------------------------ devamsızlık: e-Okul raporu ve veliye mektup (Ertan 15.12.2026)
+    def _devam_kaydi(self, no, Y=None):
+        Y = Y or self._Y()
+        return ((Y.get('devamsizlik') or {}).get('ogrenciler') or {}).get(str(no))
+
+    def _ogr_sinirlari(self, o):
+        return DV.sinirlar(self._ayarlar(), (o or {}).get('devam_durumu'))
+
+    def _devam_paket(self, o, Y=None):
+        """Öğrenci kartı ve dilekçe için: e-Okul raporundaki başarı durumunu etkileyen toplam ve durum; kaydı yoksa None."""
+        k = self._devam_kaydi(o['no'], Y)
+        if not k: return None
+        S = self._ogr_sinirlari(o); D = DV.durum(k, S)
+        return {'ozursuz': D['ozursuz'], 'ozurlu': D['ozurlu'], 'toplam': D['toplam'], 'tarih': k.get('tarih'), 'saat': k.get('saat'),
+                'basarisiz': bool(k.get('basarisiz')), 'kod': D['kod'], 'durum_ad': DV.DURUM_AD[D['kod']], 'kalan_ozursuz': D['kalan_ozursuz'],
+                'kalan_toplam': D['kalan_toplam'], 'sinir_ozursuz': S['ozursuz'], 'sinir_toplam': S['toplam']}
+
+    @disari
+    def devamsizlik_oku(self, yol):
+        """e-Okul "Öğrenci Devamsızlık Toplamları" PDF'ini okur, kasadaki öğrencilerle eşleştirir; kasaya yazmadan ne geleceğini söyler."""
+        self._acik(); self._dokun()
+        yol = str(yol or '').strip().strip('"')
+        if not yol: raise K.Hata('PDF seçilmedi')
+        try:
+            r = DV.dosya_oku(yol)
+        except (DV.Hata, E.Hata):
+            raise
+        except Exception as e:
+            yerel.gunluk('devamsızlık raporu okunamadı', hata_izi(e))
+            raise K.Hata(f'Bu PDF beklenen e-Okul düzeninde okunamadı ({e.__class__.__name__}). Raporu e-Okul\'dan yeniden alıp deneyin.')
+        if r.get('yil') and r['yil'] != self._yil():
+            raise K.Hata(f"Bu rapor {r['yil']} öğretim yılına ait; programdaki etkin yıl {self._yil()}. Doğru yılın raporunu yükleyin "
+                         "(yıl Ayarlar › Öğretim yılı'ndan değişir).")
+        Y = self._Y()
+        if not Y['ogrenciler']: raise K.Hata('Önce öğrenci listesini aktarın (Öğrenciler › e-Okul\'dan aktar); devamsızlıklar öğrencilere numarayla bağlanır.')
+        kay, oz = DV.eslestir(r, Y['ogrenciler'])
+        if not kay: raise K.Hata('Rapordaki öğrencilerin hiçbiri programdaki öğrenci listesiyle eşleşmedi (numara ve ad). Öğrenci listesi başka bir okulun ya da yılın olabilir.')
+        r['tarih'] = r.get('tarih') or isgunu.bugun().isoformat()
+        self._devam = {'rapor': r, 'kayitlar': kay, 'ozet': oz}
+        O = {str(o['no']): o for o in Y['ogrenciler']}
+        dag = {'asti': 0, 'sinirda': 0, 'yaklasti': 0, 'normal': 0}
+        for no, k in kay.items(): dag[DV.durum(k, self._ogr_sinirlari(O.get(no)))['kod']] += 1
+        aktif = sum(1 for o in Y['ogrenciler'] if o.get('durum') != 'ayrildi')
+        return {'ok': True, 'dosya': os.path.basename(yol), 'tarih': r['tarih'], 'saat': r.get('saat'), 'sayfa': r['sayfa'], 'ogrenci': len(r['ogrenciler']),
+                'sube': len(r['siniflar']), 'eslesen': oz['eslesen'], 'kasada_yok': oz['kasada_yok'], 'ad_farkli': oz['ad_farkli'], 'durumlar': dag,
+                'raporda_yok': max(0, aktif - oz['eslesen']), 'uyarilar': r['uyarilar'],
+                'onceki': ((Y.get('devamsizlik') or {}).get('rapor') or {}).get('tarih')}
+
+    @disari
+    def devamsizlik_aktar(self):
+        """Okunan raporu kasaya yazar. Rapordaki öğrencilerin sayıları yenilenir; raporda olmayanların eski kaydı kendi tarihiyle kalır."""
+        k = self._acik(); self._dokun()
+        if not self._devam: raise K.Hata('Önce raporu okutun')
+        Y = self._Y(); d = Y.setdefault('devamsizlik', {}); r = self._devam['rapor']
+        d.setdefault('ogrenciler', {}).update(self._devam['kayitlar'])
+        d['rapor'] = {'tarih': r['tarih'], 'saat': r.get('saat'), 'dosya': r['dosya'], 'aktarma': time.strftime('%Y-%m-%d %H:%M'),
+                      'ogrenci': self._devam['ozet']['eslesen'], 'kasada_yok': len(self._devam['ozet']['kasada_yok'])}
+        n = self._devam['ozet']['eslesen']; self._devam = None; k.kaydet(); yerel.gunluk('devamsızlık raporu aktarıldı', n)
+        return {'ok': True, 'eslesen': n}
+
+    @disari
+    def devamsizlik_listesi(self):
+        """Devamsızlık mektubu sayfasının listesi: raporda kaydı olan aktif öğrenciler, durumlarıyla (önce sınırı aşanlar)."""
+        self._acik(); self._dokun(); Y = self._Y(); d = Y.get('devamsizlik') or {}; DK = d.get('ogrenciler') or {}
+        say = {}
+        for m in Y.get('mektuplar') or []: say[str(m.get('ogrenci_no'))] = say.get(str(m.get('ogrenci_no')), 0) + 1
+        L = []; sira = {'asti': 0, 'sinirda': 1, 'yaklasti': 2, 'normal': 3}
+        for o in Y['ogrenciler']:
+            if o.get('durum') == 'ayrildi': continue
+            p = self._devam_paket(o, Y)
+            if not p: continue
+            s = self._sinif(o, Y)
+            L.append(dict(p, no=o['no'], ad=o['ad'], sinif=o.get('sinif'), sinif_kisa=s['kisa'], mektup=say.get(str(o['no']), 0),
+                          ozel=bool(o.get('devam_durumu') and o['devam_durumu'] != 'genel')))
+        L.sort(key=lambda x: (sira[x['kod']], -x['toplam'], -x['ozursuz'], str(x['no'])))
+        sayilar = {a: sum(1 for x in L if x['kod'] == a) for a in sira}
+        siniflar = sorted({(x['sinif'], x['sinif_kisa']) for x in L}, key=lambda t: OG.sinif_sirasi(t[0]))
+        return {'rapor': d.get('rapor'), 'ogrenciler': L, 'sayilar': sayilar, 'mektup': len([m for m in Y.get('mektuplar') or [] if not m.get('silindi')]),
+                'siniflar': [{'anahtar': a, 'kisa': k_} for a, k_ in siniflar], 'rapor_yolu': DV.RAPOR_YOLU,
+                'durumlar': [{'kod': k_, 'ad': a} for k_, a, _, _ in DV.DURUMLAR]}
+
+    def _mektup_kaydi(self, m, toplu=False):
+        """Formdan (ya da toplu yazdırmada kayıtlı veliden) mektup kaydı: o günkü sayıların kopyasıyla. Engelleyen hata IZ.Hata(ileti, alan)."""
+        if not isinstance(m, dict): raise IZ.Hata('Mektup bilgisi eksik.')
+        Y = self._Y(); a = self._ayarlar()
+        no = m.get('ogrenci_no')
+        if no in (None, ''): raise IZ.Hata('Önce öğrenciyi seçin.', 'ogrenci')
+        o = self._ogr(no, Y); k = self._devam_kaydi(o['no'], Y)
+        if not k: raise IZ.Hata('Bu öğrencinin e-Okul devamsızlık kaydı yok. Devamsızlık raporunu (OOK08001R010) yükleyin ya da güncelleyin.', 'ogrenci')
+        v = m.get('veli') or {}
+        ad = ' '.join(str(v.get('ad') or '').split())[:80]
+        if ad and len(ad) < 3: raise IZ.Hata('Velinin adını soyadını yazın.', 'veli_ad')
+        yak = str(v.get('yakinlik') or '').strip() or 'Velisi'
+        yak_ac = ' '.join(str(v.get('yakinlik_aciklama') or '').split())[:40] if yak == 'Diğer' else ''
+        if yak == 'Diğer' and not yak_ac: raise IZ.Hata('Öğrenciye yakınlığını yazın (ör. ablası, dedesi).', 'veli_yakinlik')
+        tc = ''.join(str(v.get('tc') or '').split())
+        if tc and E.tc_denetle(tc) is None: raise IZ.Hata('Kimlik numarası 11 haneli olmalı ve geçerli bir numara olmalı.', 'veli_tc')
+        adres = ' '.join(str(v.get('adres') or '').split())[:160]
+        try: tarih = IZ._gun(m.get('tarih') or isgunu.bugun()).isoformat()
+        except (ValueError, TypeError): raise IZ.Hata('Mektup tarihi okunamadı.', 'tarih')
+        durum = m.get('durum') if m.get('durum') in DV.DURUM else (o.get('devam_durumu') or 'genel')
+        S = DV.sinirlar(a, durum)
+        dz = m.get('duzenleyen') or {}
+        duz = {'ad': ' '.join(str(dz.get('ad') if dz.get('ad') is not None else (a.get('mektup_ad') or a.get('onay_ad') or '')).split())[:80],
+               'unvan': ' '.join(str(dz.get('unvan') if dz.get('unvan') is not None else (a.get('mektup_unvan') or a.get('onay_unvan') or 'Müdür Yardımcısı')).split())[:80]}
+        s = self._sinif(o, Y)
+        return o, {'tarih': tarih, 'imza_tarihi': tarih if m.get('imza_tarihi_yaz') else None, 'ogrenci_no': o['no'],
+                   'ogrenci': {'no': o['no'], 'ad': o['ad'], 'sinif': o.get('sinif'), 'sinif_kisa': s['kisa']},
+                   'veli': {'ad': ad, 'yakinlik': yak, 'yakinlik_aciklama': yak_ac, 'tc': tc, 'tel': IZ.tel_duzelt(v.get('tel')), 'adres': adres},
+                   'rapor_tarihi': k.get('tarih') or tarih, 'donemler': k.get('donemler') or {}, 'toplam': k.get('toplam') or {},
+                   'basarisiz': bool(k.get('basarisiz')), 'durum': durum, 'sinir': S, 'duzenleyen': duz, 'toplu': bool(toplu)}
+
+    def _mektup_M(self, kayit, o=None):
+        """Kayıttan belgeye giden mektup (belge.mektup): kayıttaki o günkü sayılarla; öğrencinin sınıf ve alanı bugünkü listeden."""
+        Y = self._Y(kayit.get('yil')); o = o or next((x for x in Y['ogrenciler'] if str(x['no']) == str(kayit['ogrenci_no'])), None) or kayit['ogrenci']
+        s = self._sinif(o, Y); S = kayit['sinir']
+        k = {'toplam': kayit['toplam'], 'basarisiz': kayit.get('basarisiz')}; D = DV.durum(k, S)
+        adlar = {'1': 'I. Dönem', '2': 'II. Dönem', '3': 'III. Dönem', '4': 'IV. Dönem'}
+        donemler = [(adlar.get(d, d + '. Dönem'), DV.karne({'toplam': x})) for d, x in sorted((kayit.get('donemler') or {}).items())]
+        sist = DV.karne({'toplam': {'karne': (kayit['toplam'] or {}).get('sistem') or {}}}); kar = DV.karne(k)
+        notu = ''
+        if (kayit['toplam'] or {}).get('sistem') and any(abs(sist[a] - kar[a]) > .01 for a in kar):
+            notu = (f"e-Okul'a kayıtlı toplam devamsızlık {DV.gun(sist['toplam'])}dür (özürsüz {DV.gun(sist['ozursuz'])}, özürlü {DV.gun(sist['ozurlu'])}); "
+                    "tabloda başarı durumunu etkileyen (karneye yansıyan) devamsızlık gösterilmiştir.")
+        v = kayit['veli']
+        return {'kayit_no': kayit.get('no_metni'), 'tarih': kayit['tarih'], 'imza_tarihi': kayit.get('imza_tarihi'), 'rapor_tarihi': kayit['rapor_tarihi'],
+                'ogrenci': {'ad': o['ad'], 'no': o['no'], 'sinif': E.sinif_metni(s), 'alan': E.alan_metni(s, o.get('dal') or s.get('dal') or '')},
+                'veli': {'ad': v.get('ad'), 'yakinlik': IZ.yakinlik_metni(v.get('yakinlik'), v.get('yakinlik_aciklama')), 'tc': v.get('tc'),
+                         'tel': v.get('tel'), 'adres': v.get('adres')},
+                'donemler': donemler, 'toplam': kar, 'sistem_notu': notu, 'sinir': S, 'durum': D, 'durum_ad': DV.DURUM_AD[D['kod']],
+                'durum_cumlesi': DV.durum_cumlesi(D, S), 'hukumler': DV.hukumler(S, DV.meslek_okulu(self._okul().get('ad'))),
+                'duzenleyen': kayit['duzenleyen']}
+
+    @disari
+    def mektup_onizle(self, m):
+        """Form her değiştiğinde: mektubun kâğıttaki görüntüsü (PNG; diske bir şey yazılmaz) ve durum. Eksik alanda {hata, alan}."""
+        self._acik(); self._dokun()
+        o, kayit = self._mektup_kaydi(m)
+        kayit['no_metni'] = m.get('no_metni'); kayit['yil'] = self._yil()
+        M = self._mektup_M(kayit, o)
+        b = io.BytesIO(); BL.mektup(b, self._okul(), self._ayarlar(), M, self._kasa.veri.get('okul_logo'))
+        return {'ok': True, 'resim': BL.pdf_resmi(b.getvalue()), 'durum': M['durum'], 'durum_ad': M['durum_ad'], 'durum_cumlesi': M['durum_cumlesi'],
+                'sinir': M['sinir'], 'rapor_tarihi': kayit['rapor_tarihi'], 'duzenleyen': kayit['duzenleyen']}
+
+    def _mektup_no(self, Y, yil):
+        Y.setdefault('sayac', {}); Y['sayac']['mektup'] = Y['sayac'].get('mektup', 0) + 1; n = Y['sayac']['mektup']
+        return n, f"{yil[:4]}-{yil[-2:]}/M{n:04d}"
+
+    def _mektup_pdf_yolu(self, yil, ad):
+        return os.path.join(BL.klasor(yil), 'Devamsızlık mektupları', BL.dosya_adi(ad) + '.pdf')
+
+    @disari
+    def mektup_kaydet(self, m, yazdir=True):
+        """Kaydeder, PDF'i yazar, isterse yazdırır. Var olan kayıt (m.id) güncellenir: aynı kayıt no. Öğrencinin devamsızlık durumu (özel sınır)
+        ve mektubu imzalayan öğrenciye / ayarlara yazılır (sonraki mektuplar aynı gelsin)."""
+        k = self._acik(); self._dokun(); Y = self._Y(); yil = self._yil(); a = k.veri.setdefault('ayarlar', {})
+        o, kayit = self._mektup_kaydi(m)
+        simdi = datetime.datetime.now().isoformat(timespec='seconds'); L = Y.setdefault('mektuplar', [])
+        eski = next((x for x in L if x.get('id') == m.get('id')), None) if m.get('id') else None
+        if eski is None:
+            n, nm = self._mektup_no(Y, yil)
+            eski = {'id': f'{yil}-M{n:04d}-{int(time.time())}', 'no': n, 'no_metni': nm, 'olusturma': simdi}; L.insert(0, eski)
+        eski.update(kayit); eski['guncelleme'] = simdi; eski['yil'] = yil
+        if kayit['durum'] != (o.get('devam_durumu') or 'genel'): o['devam_durumu'] = kayit['durum']
+        a['mektup_ad'] = kayit['duzenleyen']['ad']; a['mektup_unvan'] = kayit['duzenleyen']['unvan']
+        yol = self._mektup_pdf_yolu(yil, f"{eski['no']:04d} {o['no']} {OG.ad_kisa(o)} {kayit['tarih']}")
+        BL.mektup(yol, self._okul(), self._ayarlar(), self._mektup_M(eski, o), k.veri.get('okul_logo'))
+        k.kaydet()
+        sonuc = {'ok': True, 'id': eski['id'], 'no': eski['no'], 'no_metni': eski['no_metni'], 'pdf': yol}
+        if yazdir: sonuc['yazdirma'] = self._yazdir(yol)
+        return sonuc
+
+    @disari
+    def mektup_toplu(self, nolar, yazdir=True, tarih=None):
+        """Seçilen öğrencilere tek PDF'te birer sayfa mektup (velilere gönderilecek): veli e-Okul'daki kayıtlı veli, velinin imza tarihi boş
+        (veli imzalarken yazar). Her mektup ayrı numarayla kaydedilir. Kaydı olmayan öğrenci atlanır."""
+        k = self._acik(); self._dokun(); Y = self._Y(); yil = self._yil()
+        nolar = [n for n in (nolar or []) if str(n).strip()][:400]
+        if not nolar: raise K.Hata('Öğrenci seçilmedi')
+        simdi = datetime.datetime.now().isoformat(timespec='seconds'); L = Y.setdefault('mektuplar', []); yeni = []; atlanan = []; Ms = []
+        for no in nolar:
+            try: o = self._ogr(no, Y)
+            except K.Hata: atlanan.append(str(no)); continue
+            ad = OG.veli_adaylari(o); v = ad[0] if ad and ad[0].get('kayitli') else None
+            yak = (v or {}).get('yakinlik') or 'Velisi'
+            veli = {'ad': (v or {}).get('ad', ''), 'yakinlik': yak if yak in ('Anne', 'Baba', 'Vasi') else 'Velisi'}
+            try: o, kayit = self._mektup_kaydi({'ogrenci_no': o['no'], 'veli': veli, 'tarih': tarih, 'imza_tarihi_yaz': False}, toplu=True)
+            except IZ.Hata: atlanan.append(str(no)); continue
+            n, nm = self._mektup_no(Y, yil)
+            x = dict(kayit, id=f'{yil}-M{n:04d}-{int(time.time())}', no=n, no_metni=nm, olusturma=simdi, guncelleme=simdi, yil=yil)
+            yeni.append(x); Ms.append(self._mektup_M(x, o))
+        if not yeni: raise K.Hata('Seçilen öğrencilerin devamsızlık kaydı yok; mektup yazılmadı')
+        for x in yeni: L.insert(0, x)                                  # en yeni üstte
+        yol = self._mektup_pdf_yolu(yil, f"Toplu {isgunu.bugun().isoformat()} {time.strftime('%H%M')} ({len(yeni)} mektup)")
+        BL.mektup(yol, self._okul(), self._ayarlar(), Ms, k.veri.get('okul_logo'))
+        k.kaydet(); yerel.gunluk('toplu mektup', len(yeni))
+        sonuc = {'ok': True, 'n': len(yeni), 'atlanan': len(atlanan), 'pdf': yol, 'ilk': yeni[0]['no_metni'], 'son': yeni[-1]['no_metni']}
+        if yazdir: sonuc['yazdirma'] = self._yazdir(yol)
+        return sonuc
+
+    @disari
+    def mektuplar(self, yil=None):
+        self._acik(); self._dokun(); Y = self._Y(yil)
+        out = []
+        for x in Y.get('mektuplar') or []:
+            D = DV.durum({'toplam': x.get('toplam'), 'basarisiz': x.get('basarisiz')}, x['sinir'])
+            out.append({'id': x['id'], 'no': x['no'], 'no_metni': x.get('no_metni'), 'tarih': x['tarih'], 'tarih_kisa': IZ.tarih_kisa(x['tarih']),
+                        'ogrenci': x['ogrenci'], 'veli': x['veli'], 'toplu': x.get('toplu'), 'rapor_tarihi': x.get('rapor_tarihi'),
+                        'ozursuz': D['ozursuz'], 'toplam': D['toplam'], 'kod': D['kod'], 'durum_ad': DV.DURUM_AD[D['kod']]})
+        return {'mektuplar': out}
+
+    @disari
+    def mektup(self, id):
+        self._acik(); self._dokun(); x = next((x for x in self._Y().get('mektuplar') or [] if x.get('id') == id), None)
+        if not x: raise K.Hata('Kayıt bulunamadı')
+        return {'mektup': x}
+
+    @disari
+    def mektup_yazdir(self, id, yil=None):
+        """Kayıtlar'dan yeniden yazdırma: kayıttaki o günkü sayılarla."""
+        k = self._acik(); self._dokun(); Y = self._Y(yil); x = next((x for x in Y.get('mektuplar') or [] if x.get('id') == id), None)
+        if not x: raise K.Hata('Kayıt bulunamadı')
+        yol = self._mektup_pdf_yolu(x.get('yil') or self._yil(), f"{x['no']:04d} {x['ogrenci_no']} {OG.ad_kisa(x['ogrenci'])} {x['tarih']}")
+        BL.mektup(yol, self._okul(), self._ayarlar(), self._mektup_M(x), k.veri.get('okul_logo'))
+        return {'ok': True, 'pdf': yol, 'yazdirma': self._yazdir(yol)}
+
+    @disari
+    def mektup_sil(self, id):
+        k = self._acik(); self._dokun(); Y = self._Y(); L = Y.get('mektuplar') or []
+        n = len(L); Y['mektuplar'] = [x for x in L if x.get('id') != id]
+        if len(Y['mektuplar']) == n: raise K.Hata('Kayıt bulunamadı')
+        k.kaydet(); return {'ok': True}
 
     # ------------------------------------------------------------ istatistik ve belgeler klasörü
     @disari

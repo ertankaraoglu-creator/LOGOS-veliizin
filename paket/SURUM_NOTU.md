@@ -1,3 +1,20 @@
+## LOGOS Veli İzin 1.2.0 (15.12.2026)
+
+- Yeni sekme: **Devamsızlık mektubu**. e-Okul'un "Öğrenci Devamsızlık Toplamları" raporunu (e-Okul › Ortaöğretim Kurum İşlemleri ›
+  Devamsızlık İşlemleri › Günlük Devamsızlık Girişi › Yazdır › OOK08001R010 › Tümü › PDF) bir kez yüklersiniz; bütün öğrencilerin
+  devamsızlığı gelir. Mektupta başarı durumunu etkileyen (karneye yansıyan) devamsızlık kullanılır.
+- Mektup tek A4 sayfadır: öğrenci bilgileri, dönem dönem özürsüz / özürlü / toplam devamsızlık, yönetmelikteki sınır ve kalan süre,
+  değerlendirme (sınırın altında, sınıra yaklaştı, sınırda, sınırı aştı), Ortaöğretim Kurumları Yönetmeliği'nin devamla ilgili hükümleri,
+  velinin "okudum, anladım" beyanı (adı soyadı, yakınlığı; isterseniz T.C. kimlik no, cep telefonu, adres; imza ve tarih) ve okul
+  idaresinin imzası. Siyah beyaz yazıcıda da yazılar koyu çıkar.
+- Sınırı aşan ve sınıra yaklaşan öğrenciler listelenir; kenar çubuğunda kaç öğrencinin sınırda olduğu görünür. Seçtiğiniz öğrencilere
+  toplu mektup tek PDF'te hazırlanır (veli e-Okul'daki kayıtlı veli, velinin imza tarihi boş kalır). Her mektup kayıt numarasıyla
+  Kayıtlar'a yazılır, oradan yeniden yazdırılır.
+- Birinci dereceden yakınını kaybeden, sürekli tedavi gören ya da kaynaştırma eğitimindeki öğrenci için yönetmeliğin özel sınırları
+  (toplam 40, 60, 70 gün) öğrenci başına seçilir; dilekçedeki uyarılar da bu sınıra göre verilir.
+- Dilekçe yazarken öğrencinin e-Okul raporundaki devamsızlığı "Devamsızlık durumu" bölümüne kendiliğinden gelir; dilekçede raporun
+  tarihi yazar. Raporun gününden sonraki izin günleri "bu izinle birlikte" toplamına eklenir. Sayıları elle de değiştirebilirsiniz.
+
 ## LOGOS Veli İzin 1.1.0 (09.12.2026)
 
 - Aynı harfli şubeler ayrı tutulur. Bir okulda iki 9/A olabiliyor: biri meslek programı (AMP), öteki sınavlı teknik program (ATP). Önceki

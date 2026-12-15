@@ -232,7 +232,7 @@
   .c-mor { --acc:#7c3aed; --acc-soft:#efe7fd; --acc-ink:#6d28d9 } .c-kirmizi { --acc:#e11d48; --acc-soft:#fde4ea; --acc-ink:#be123c }
   .c-gri { --acc:#64748b; --acc-soft:#eef1f5; --acc-ink:#334155 }
   .kart.tk { border-top:3px solid var(--acc); padding-top:0 }
-  .kart.tk > h3:first-child, .kart.tk > #dkSec > h3:first-child { display:flex; align-items:center; gap:10px; margin:0 0 14px; padding:13px 0 12px;
+  .kart.tk > h3:first-child, .kart.tk > #dkSec > h3:first-child, .kart.tk > #mkSec > h3:first-child { display:flex; align-items:center; gap:10px; margin:0 0 14px; padding:13px 0 12px;
     border-bottom:1px solid #eef1f5; font-size:15px; font-weight:700; color:var(--ink); letter-spacing:-.1px; flex-wrap:wrap }
   .rz { width:30px; height:30px; border-radius:9px; background:var(--acc-soft); color:var(--acc-ink); display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto }
   .rz svg { width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:2.1; stroke-linecap:round; stroke-linejoin:round }
@@ -263,6 +263,27 @@
   .eylem-uyari { flex:1 0 100%; font-size:12.5px; font-weight:600; color:var(--warn-ink); background:var(--warn-soft); border-radius:8px; padding:5px 10px }
   .araclar input[type=checkbox] { min-width:0; width:18px }
   #toasts { left:auto; right:22px; bottom:22px; transform:none; align-items:flex-end }
+  /* ---------------- devamsızlık mektubu (Ertan 15.12.2026): önizleme gerçek PDF'in görüntüsü (Api.mektup_onizle), tek A4 */
+  aside button .rozet-k.kirmizi { background:#f87171; color:#fff }
+  .mk-kagit { width:100%; display:flex; justify-content:center }
+  .mk-kagit img { display:block; max-width:100%; max-height:calc(100vh - 106px); width:auto; height:auto; background:#fff; border-radius:2px;
+    box-shadow:0 2px 6px rgba(21,33,59,.12), 0 18px 50px rgba(21,33,59,.18) }
+  .mk-bos { aspect-ratio:210/297; width:min(100%, calc((100vh - 106px) * .707)); background:#fff; border-radius:2px; display:flex; align-items:center; justify-content:center;
+    color:var(--mute); text-align:center; padding:24px; font-size:14px; line-height:1.6; box-shadow:0 2px 6px rgba(21,33,59,.12), 0 18px 50px rgba(21,33,59,.18) }
+  .mk-yol { font-size:12.5px; color:var(--ink2); background:#f8fafc; border:1px dashed var(--line2); border-radius:10px; padding:8px 11px; line-height:1.6; margin-top:6px }
+  details.mk-yol-d { margin-top:8px; font-size:12.5px } details.mk-yol-d summary { cursor:pointer; color:var(--brand); width:max-content }
+  .mk-rapor-ust { display:flex; align-items:center; gap:10px; flex-wrap:wrap } .mk-rapor-ust .bilgi { flex:1; min-width:220px; font-size:13px; color:var(--ink2); line-height:1.5 }
+  .mk-rapor-ust .bilgi b { color:var(--ink) }
+  .mk-liste-bar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:12px 0 8px } .mk-liste-bar select { width:auto; margin-left:auto }
+  .mk-tablo-kutu { max-height:min(48vh, 520px); overflow:auto; border:1px solid var(--line); border-radius:12px }
+  table.mk-tablo td, table.mk-tablo th { padding:8px 9px } table.mk-tablo input[type=checkbox] { width:16px; height:16px; accent-color:var(--brand); cursor:pointer }
+  .mk-toplu { display:flex; align-items:center; gap:8px; margin-top:10px; flex-wrap:wrap } .mk-toplu small { color:var(--mute); flex-basis:100%; font-size:12px }
+  .rozet.asti, .rozet.sinirda { background:var(--err-soft); color:var(--err-ink) } .rozet.yaklasti { background:#ffedd5; color:#9a3412 } .rozet.normal { background:var(--ok-soft); color:var(--ok-ink) }
+  .mk-durum { border-radius:10px; padding:9px 12px; font-size:13px; line-height:1.5; border-left:4px solid; margin-top:4px; color:var(--ink2) }
+  .mk-durum b { display:block; color:var(--ink); font-size:13.5px } .mk-durum small { color:var(--mute) }
+  .mk-durum.normal { background:#f3f6fb; border-color:#1f3a75 } .mk-durum.yaklasti { background:#fff7ed; border-color:#c2410c } .mk-durum.sinirda, .mk-durum.asti { background:#fef2f2; border-color:#b91c1c }
+  .dev-eokul { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:12.5px; color:var(--ink2); background:#fff; border:1px solid #f3e3b5; border-radius:9px; padding:6px 10px; margin:-2px 0 8px }
+  .dev-eokul.kullanildi { border-color:#bbf7d0; background:#f0fdf4; color:var(--ok-ink) }
   @media (max-width:1100px) { .dk-duzen { grid-template-columns:1fr } .izgara3 { grid-template-columns:1fr } .izgara2 { grid-template-columns:1fr } .sayilar { grid-template-columns:repeat(2, minmax(0, 1fr)) } }
 </style>
 </head>
@@ -351,6 +372,7 @@
 <aside id="kenar" hidden>
   <div class="marka"><img src="data:image/png;base64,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" alt=""><div class="m-ad">LOGOS<small>Veli İzin</small></div></div>
   <button data-sayfa="dilekce" class="on" onclick="sayfa('dilekce')"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Dilekçe</button>
+  <button data-sayfa="mektup" onclick="sayfa('mektup')"><svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>Devamsızlık mektubu <span class="rozet-k kirmizi" id="mkSay" hidden></span></button>
   <button data-sayfa="kayitlar" onclick="sayfa('kayitlar')"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>Kayıtlar <span class="rozet-k" id="kayitSay" hidden></span></button>
   <button data-sayfa="ogrenciler" onclick="sayfa('ogrenciler')"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Öğrenciler</button>
   <button data-sayfa="istatistik" onclick="sayfa('istatistik')"><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>İstatistik</button>
@@ -420,8 +442,8 @@
                 <div class="ek-bas"><span class="rz"><svg viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>Devamsızlık durumu <small>isteğe bağlı; dilekçe tarihi itibarıyla, devamsızlık mektubu gibi dilekçeye eklenir</small></div>
                 <p class="dev-acik" id="devAcik"></p>
                 <div class="iki" style="margin-top:8px">
-                  <label class="alan"><span>Özürlü gün</span><input type="text" id="dOz" inputmode="decimal" placeholder="örn. 4,5" oninput="F.devamsizlik.ozurlu = this.value; kirli(); onizle()"></label>
-                  <label class="alan"><span>Özürsüz gün</span><input type="text" id="dOzs" inputmode="decimal" placeholder="örn. 2" oninput="F.devamsizlik.ozursuz = this.value; kirli(); onizle()"></label>
+                  <label class="alan"><span>Özürlü gün</span><input type="text" id="dOz" inputmode="decimal" placeholder="örn. 4,5" oninput="F.devamsizlik.ozurlu = this.value; delete F.devamsizlik.tarih; kirli(); devamsizlikCiz(); onizle()"></label>
+                  <label class="alan"><span>Özürsüz gün</span><input type="text" id="dOzs" inputmode="decimal" placeholder="örn. 2" oninput="F.devamsizlik.ozursuz = this.value; delete F.devamsizlik.tarih; kirli(); devamsizlikCiz(); onizle()"></label>
                 </div>
                 <div id="devSon"></div>
                 <div id="devOzet"></div>
@@ -441,6 +463,60 @@
       </div>
     </section>
 
+    <!-- ---------------- Devamsızlık mektubu (Ertan 15.12.2026) -->
+    <section data-sayfa="mektup" hidden>
+      <div class="dk-duzen">
+        <div class="dk-form" id="mkForm">
+          <div class="kart" id="mkRaporKart"><h3>e-Okul devamsızlık raporu</h3><div id="mkRapor"></div></div>
+          <div class="kart" id="mkOgrKart">
+            <div id="mkSec">
+              <h3>Öğrenci</h3>
+              <div class="arama"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+                <input type="search" id="mq" autocomplete="off" spellcheck="false" placeholder="Ad, soyad ya da okul numarası" aria-label="Mektup için öğrenci ara">
+                <div class="sonuclar" id="msonuclar" hidden></div></div>
+              <div id="mkListe" style="margin-top:12px"></div>
+            </div>
+            <div id="mkOgr" hidden></div>
+          </div>
+          <div id="mkKalan" hidden>
+            <div class="kart">
+              <h3>Veli</h3>
+              <div class="cipler" id="mkVeliCipler" style="margin-bottom:10px"></div>
+              <label class="alan"><span>Adı soyadı</span><input type="text" id="mkVAd" autocomplete="off" placeholder="Mektubu imzalayacak velinin adı soyadı" oninput="MK.veli.ad = this.value; mkDegisti()"></label>
+              <div class="iki">
+                <label class="alan"><span>Öğrenciye yakınlığı</span><select id="mkVYak" onchange="MK.veli.yakinlik = this.value; $('mkVYakAc').hidden = this.value !== 'Diğer'; mkDegisti()"><option>Anne</option><option>Baba</option><option>Vasi</option><option>Diğer</option></select>
+                  <input type="text" id="mkVYakAc" placeholder="örn. ablası, dedesi" style="margin-top:6px" hidden oninput="MK.veli.yakinlik_aciklama = this.value; mkDegisti()"></label>
+                <label class="alan"><span>Cep telefonu <small>(isteğe bağlı)</small></span><input type="tel" id="mkVTel" inputmode="numeric" autocomplete="off" placeholder="05XX XXX XX XX" oninput="MK.veli.tel = this.value; mkDegisti()" onchange="this.value = MK.veli.tel = telBicim(this.value); mkDegisti()"></label>
+              </div>
+              <label class="alan"><span>T.C. kimlik numarası <small>(isteğe bağlı)</small></span><input type="text" id="mkVTc" inputmode="numeric" maxlength="11" autocomplete="off" style="max-width:220px" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 11); MK.veli.tc = this.value; mkDegisti()"></label>
+              <label class="alan"><span>Adres <small>(isteğe bağlı)</small></span><textarea id="mkVAdres" rows="2" maxlength="160" oninput="MK.veli.adres = this.value; mkDegisti()"></textarea></label>
+            </div>
+            <div class="kart">
+              <h3>Mektup</h3>
+              <div class="iki">
+                <label class="alan"><span>Mektup tarihi</span><input type="date" id="mkTarih" onchange="MK.tarih = this.value; mkDegisti()"></label>
+                <label class="alan"><span>Devamsızlık sınırı <small>(md. 36/5)</small></span><select id="mkDurum" onchange="MK.durum = this.value; mkDegisti()"></select></label>
+              </div>
+              <label class="check" style="margin-top:-4px;align-items:flex-start"><input type="checkbox" id="mkImza" style="margin-top:2px" onchange="MK.imza_tarihi_yaz = this.checked; mkDegisti()"><span>Veli şimdi imzalayacak: imza tarihi olarak mektup tarihi yazılsın <small style="color:var(--mute);display:block">Veli sonra imzalayacaksa işareti kaldırın; tarih boş kalır, veli eliyle yazar.</small></span></label>
+              <div class="iki" style="margin-top:8px">
+                <label class="alan"><span>İmzalayan (okul idaresi)</span><input type="text" id="mkDAd" placeholder="Müdür yardımcısının adı soyadı" oninput="MK.duzenleyen.ad = this.value; mkDegisti()"></label>
+                <label class="alan"><span>Unvanı</span><input type="text" id="mkDUnvan" oninput="MK.duzenleyen.unvan = this.value; mkDegisti()"></label>
+              </div>
+              <div id="mkDurumOzet"></div>
+            </div>
+            <div class="eylemler">
+              <div class="eylem-uyari" id="mkUyari" hidden></div>
+              <div class="ozet" id="mkOzet"></div>
+              <button class="btn" onclick="mkYeni()">Yeni mektup</button>
+              <button class="btn" onclick="mkKaydet(false)" title="Kaydeder, yazdırmaz">Kaydet</button>
+              <button class="btn p" id="mkYazdirBtn" onclick="mkKaydet(true)"><svg viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7z"/></svg>Kaydet ve yazdır</button>
+            </div>
+          </div>
+        </div>
+        <div class="kagit-kutu mk-kagit-kutu" id="mkKagitKutu"><div class="mk-kagit" id="mkKagit"></div></div>
+      </div>
+    </section>
+
     <!-- ---------------- Kayıtlar -->
     <section data-sayfa="kayitlar" hidden>
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><h2 style="margin:0">Kayıtlar</h2><span class="yil-sec">Öğretim yılı <select id="kyYil" onchange="kayitlarYukle()"></select></span></div>
@@ -455,6 +531,7 @@
         <div class="tablo-kutu" id="kyTablo"></div>
       </div>
       <div class="kart" style="margin-top:12px"><h3>Verilen öğrenci belgeleri</h3><div id="kyBelgeler"></div></div>
+      <div class="kart" style="margin-top:12px"><h3>Devamsızlık mektupları</h3><div id="kyMektuplar"></div></div>
     </section>
 
     <!-- ---------------- Öğrenciler -->
@@ -560,11 +637,12 @@ const tarihUzun = s => { const d = pd(s); return `${d.getDate()} ${AYLAR[d.getMo
 const pd = s => { const [y, m, d] = String(s).slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d); };
 const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const addD = (s, n) => { const d = pd(s); d.setDate(d.getDate() + n); return iso(d); };
-let BAS = {}, OZ = {}, KIRLI = false, LOGO_VERI = null;
+let BAS = {}, OZ = {}, KIRLI = false, MK_KIRLI = false, LOGO_VERI = null;
 async function logoAl(){ if (LOGO_VERI === null){ const r = await api.cagir('okul_logo'); if (r.hata) return ''; LOGO_VERI = r.logo || ''; } return LOGO_VERI; }   // kilitliyken alınmaz, boş diye de saklanmaz
 let MESGUL = new Set();
 async function birKez(ad, fn){ if (MESGUL.has(ad)) return; MESGUL.add(ad); try { return await fn(); } finally { MESGUL.delete(ad); } }
-function kirli(v){ KIRLI = v !== false; api.cagir('kirli', KIRLI); }
+function kirli(v){ KIRLI = v !== false; api.cagir('kirli', KIRLI || MK_KIRLI); }
+function mkKirli(v){ MK_KIRLI = v !== false; api.cagir('kirli', KIRLI || MK_KIRLI); }
 
 // ------------------------------------------------------------------ açılış, kilit
 async function baslat(){
@@ -653,7 +731,7 @@ async function uygulamaAc(){
   if (r.hata){ kilitEkrani(false); return; }
   OZ = r; $('kenar').hidden = false; $('ana').hidden = false; ustBilgi();
   if (!OGR) formuCiz();                       // kilit ekranında okul bilgisi olmadan çizilen boş kâğıt yenilensin
-  sayfa(SAYFA || 'dilekce'); await sonDilekceler();
+  sayfa(SAYFA || 'dilekce'); await sonDilekceler(); mkRozetYukle();
   if (!OTO_AKIS){ OTO_AKIS = setInterval(async () => { if ($('ana').hidden) return; const d = await api.cagir('durum'); if (d && d.acik === false) kilitEkrani(!!d.oto_kilit); }, 15000); }
 }
 function ustBilgi(){
@@ -666,12 +744,12 @@ function etkinlik(){ const t = Date.now(); if (t - SON_ETK > 30000 && !$('ana').
 
 // ------------------------------------------------------------------ sayfalar
 let SAYFA = 'dilekce';
-const BASLIKLAR = {dilekce: 'Dilekçe', kayitlar: 'Kayıtlar', ogrenciler: 'Öğrenciler', istatistik: 'İstatistik', ayarlar: 'Ayarlar'};
+const BASLIKLAR = {dilekce: 'Dilekçe', mektup: 'Devamsızlık mektubu', kayitlar: 'Kayıtlar', ogrenciler: 'Öğrenciler', istatistik: 'İstatistik', ayarlar: 'Ayarlar'};
 function sayfa(ad){
   SAYFA = ad; document.querySelectorAll('aside button[data-sayfa]').forEach(b => b.classList.toggle('on', b.dataset.sayfa === ad));
   document.querySelectorAll('#sayfaAlan > section').forEach(s => s.hidden = s.dataset.sayfa !== ad);
   $('baslik').textContent = BASLIKLAR[ad] || ad; $('sayfaAlan').scrollTop = 0;
-  if (ad === 'kayitlar') kayitlarAc(); if (ad === 'ogrenciler') ogrencilerAc(); if (ad === 'istatistik') istatistikAc(); if (ad === 'ayarlar') ayarlarCiz();
+  if (ad === 'kayitlar') kayitlarAc(); if (ad === 'ogrenciler') ogrencilerAc(); if (ad === 'mektup') mektupAc(); if (ad === 'istatistik') istatistikAc(); if (ad === 'ayarlar') ayarlarCiz();
   if (ad === 'dilekce'){ setTimeout(kagitSigdir, 30); if (!F.ogrenci_no) setTimeout(() => $('q').focus(), 50); }
 }
 
@@ -703,12 +781,17 @@ function formuCiz(){
   kagitCiz(ONZ && ONZ.ogrenci && String(ONZ.ogrenci.no) === String(o.no) ? ONZ : null); onizle();
 }
 function devamsizlikCiz(){
+  $('devAcik').hidden = !!(F.devamsizlik.tarih && OGR && OGR.eokul_devamsizlik);
   $('devAcik').textContent = `e-Okul'da ${tarihUzun(F.tarih)} itibarıyla kayıtlı özürlü ve özürsüz devamsızlığı yazın (yarım gün 0,5). Bu dilekçenin bugünden sonraki günleri "bu izinle birlikte" toplamına eklenir.`;
-  const sd = OGR && OGR.son_devamsizlik;
-  $('devSon').innerHTML = sd && sd.id !== F.id ? `<div class="dev-son">Son dilekçede (${esc(tarihUzun(sd.tarih))}): ${fmtNum(sd.ozurlu || 0)} gün özürlü, ${fmtNum(sd.ozursuz || 0)} gün özürsüz <button type="button" class="btn kucuk" onclick="devamsizlikKullan()">Bunu yaz</button></div>` : '';
+  const sd = OGR && OGR.son_devamsizlik, ed = OGR && OGR.eokul_devamsizlik;
+  const eokul = !ed ? '' : F.devamsizlik.tarih ? `<div class="dev-eokul kullanildi">✓ e-Okul raporundan alındı (${esc(tarihUzun(F.devamsizlik.tarih))}; başarı durumunu etkileyen devamsızlık). Bu tarihten sonraki izin günleri "bu izinle birlikte" toplamına eklenir.</div>`
+    : `<div class="dev-eokul">e-Okul raporunda (${esc(tarihUzun(ed.tarih))}): ${fmtNum(ed.ozurlu)} gün özürlü, ${fmtNum(ed.ozursuz)} gün özürsüz <button type="button" class="btn kucuk" onclick="devEokulKullan()">Bunu yaz</button></div>`;
+  $('devSon').innerHTML = eokul + (sd && sd.id !== F.id && !ed ? `<div class="dev-son">Son dilekçede (${esc(tarihUzun(sd.tarih))}): ${fmtNum(sd.ozurlu || 0)} gün özürlü, ${fmtNum(sd.ozursuz || 0)} gün özürsüz <button type="button" class="btn kucuk" onclick="devamsizlikKullan()">Bunu yaz</button></div>` : '');
   const D = ONZ && ONZ.devamsizlik;
   $('devOzet').innerHTML = D ? `<div class="dev-ozet">${D.sutunlar.map(([a, v]) => `${esc(a)} <b>${esc(v)}</b>`).join(' · ')}${D.ozet.kalan_toplam != null && D.ozet.kalan_toplam < 0 || D.ozet.kalan_ozursuz != null && D.ozet.kalan_ozursuz < 0 ? '<br><span style="color:var(--err-ink)">Sınır aşılmış.</span>' : ''}</div>` : '';
 }
+function devEokul(d){ return {ozurlu: fmtNum(d.ozurlu), ozursuz: fmtNum(d.ozursuz), tarih: d.tarih}; }
+function devEokulKullan(){ F.devamsizlik = devEokul(OGR.eokul_devamsizlik); $('dOz').value = F.devamsizlik.ozurlu; $('dOzs').value = F.devamsizlik.ozursuz; kirli(); devamsizlikCiz(); onizle(); }
 function devamsizlikKullan(){ const sd = OGR.son_devamsizlik; F.devamsizlik = {ozurlu: sd.ozurlu != null ? fmtNum(sd.ozurlu) : '', ozursuz: sd.ozursuz != null ? fmtNum(sd.ozursuz) : ''}; $('dOz').value = F.devamsizlik.ozurlu; $('dOzs').value = F.devamsizlik.ozursuz; kirli(); onizle(); }
 function veliCiz(){
   const adaylar = (OGR && OGR.veli_adaylari) || [];
@@ -754,6 +837,7 @@ async function ogrenciSec(no, kayit){
   if (!kayit){
     F = Object.assign(bosForm(), {ogrenci_no: OGR.no});
     const a = (OGR.veli_adaylari || [])[0]; if (a){ const std = ['Anne', 'Baba', 'Vasi'].includes(a.yakinlik); F.veli = {ad: a.ad, yakinlik: std ? a.yakinlik : 'Diğer', yakinlik_aciklama: std || a.yakinlik === 'Diğer' ? '' : a.yakinlik, tc: '', tel: a.tel || '', kayitli: !!a.kayitli}; }
+    if (OGR.eokul_devamsizlik) F.devamsizlik = devEokul(OGR.eokul_devamsizlik);          // e-Okul raporundaki sayılar kendiliğinden (Ertan 15.12.2026)
   }
   formuCiz(); setTimeout(() => (document.querySelector('#hizli .cip') || $('vAd')).focus({preventScroll: true}), 30);
 }
@@ -859,7 +943,7 @@ function kagitCiz(r, hata){
 }
 function devBolumu(D, yerel){
   if (!D && yerel){ const oz = parseFloat(String(yerel.ozurlu || 0).replace(',', '.')) || 0, os = parseFloat(String(yerel.ozursuz || 0).replace(',', '.')) || 0;
-    D = {baslik: `Devamsızlık durumu (${tarihUzun(F.tarih)} tarihi itibarıyla)`, sutunlar: [['Özürlü', fmtNum(oz) + ' gün'], ['Özürsüz', fmtNum(os) + ' gün'], ['Toplam', fmtNum(oz + os) + ' gün']], cumle: '', onay: 'Velisi olarak öğrencimin yukarıdaki devamsızlık durumunu öğrendim.'}; }
+    D = {baslik: yerel.tarih ? `Devamsızlık durumu (e-Okul, ${tarihUzun(yerel.tarih)} tarihi itibarıyla)` : `Devamsızlık durumu (${tarihUzun(F.tarih)} tarihi itibarıyla)`, sutunlar: [['Özürlü', fmtNum(oz) + ' gün'], ['Özürsüz', fmtNum(os) + ' gün'], ['Toplam', fmtNum(oz + os) + ' gün']], cumle: '', onay: 'Velisi olarak öğrencimin yukarıdaki devamsızlık durumunu öğrendim.'}; }
   if (!D) return '';
   const n = D.sutunlar.length;
   return `<table class="kg-dev"><tbody><tr class="bas"><td colspan="${n}">${esc(D.baslik)}</td></tr><tr class="ad">${D.sutunlar.map(([a]) => `<td>${esc(a)}</td>`).join('')}</tr>
@@ -898,6 +982,7 @@ async function kayitAc(id){
   const r = await api.cagir('izin', id); if (r.hata){ toast(r.hata, 'err'); return; }
   const i = r.izin; F = {id: i.id, no_metni: i.no_metni, ogrenci_no: i.ogrenci_no, veli: Object.assign({ad: '', yakinlik: 'Anne', yakinlik_aciklama: '', tc: '', tel: '', kayitli: false}, i.veli || {}), gunler: Object.assign({}, i.gunler), neden_kodu: i.neden_kodu, neden: i.neden, tarih: i.tarih,
        devamsizlik: {ozurlu: (i.devamsizlik || {}).ozurlu != null ? fmtNum(i.devamsizlik.ozurlu) : '', ozursuz: (i.devamsizlik || {}).ozursuz != null ? fmtNum(i.devamsizlik.ozursuz) : ''}};
+  if ((i.devamsizlik || {}).tarih) F.devamsizlik.tarih = i.devamsizlik.tarih;
   const k = Object.keys(F.gunler).sort()[0]; if (k){ const d = pd(k); TK = {y: d.getFullYear(), m: d.getMonth()}; }
   sayfa('dilekce'); await ogrenciSec(i.ogrenci_no, true); kirli(false); ozetCiz(ONZ);
 }
@@ -936,6 +1021,177 @@ function belgeEksikPencere(no, o, eksik){
   const ilk = $('bTc') || $('bDy') || $('bDt'); if (ilk) ilk.focus();
 }
 
+// ------------------------------------------------------------------ devamsızlık mektubu (Ertan 15.12.2026)
+// e-Okul'un "Öğrenci Devamsızlık Toplamları" raporu bir kez yüklenir; öğrenci seçilir, veli ve tarih girilir, önizleme gerçek PDF'in görüntüsüdür.
+let MKL = null, MK = null, MOGR = null, MK_ONZ = null, MK_ZAMAN = null, MK_SAYAC = 0, MK_SEC = new Set(), MK_FILTRE = 'risk', MK_SINIF = '', MSON = [], MSON_IDX = -1;
+function mkBos(){ const A = OZ.ayarlar || {}; return {id: null, no_metni: null, ogrenci_no: null, veli: {ad: '', yakinlik: 'Anne', yakinlik_aciklama: '', tc: '', tel: '', adres: ''}, tarih: iso(new Date()), imza_tarihi_yaz: true, durum: 'genel', duzenleyen: {ad: A.mektup_ad || A.onay_ad || '', unvan: A.mektup_unvan || A.onay_unvan || 'Müdür Yardımcısı'}}; }
+MK = mkBos();
+async function mektupAc(){ await mkListeYukle(); if (!MOGR && !MK.ogrenci_no){ MK = mkBos(); mkFormCiz(); setTimeout(() => $('mq').focus(), 50); } }
+async function mkListeYukle(){ const r = await api.cagir('devamsizlik_listesi'); if (r.hata) return; MKL = r; const var_ = new Set(r.ogrenciler.map(x => String(x.no))); [...MK_SEC].forEach(n => { if (!var_.has(n)) MK_SEC.delete(n); }); mkRaporCiz(); mkListeCiz(); mkRozet(); }
+async function mkRozetYukle(){ const r = await api.cagir('devamsizlik_listesi'); if (!r.hata){ MKL = r; mkRozet(); } }
+function mkRozet(){ const n = MKL ? MKL.sayilar.asti + MKL.sayilar.sinirda : 0; $('mkSay').hidden = !n; $('mkSay').textContent = n; $('mkSay').title = n + ' öğrenci devamsızlık sınırında ya da sınırı aşmış'; }
+function mkRaporCiz(){
+  const R = MKL && MKL.rapor; const yolu = esc(MKL ? MKL.rapor_yolu : '').replace('OOK08001R010 Öğrenci Devamsızlık Toplamları', '<b>OOK08001R010 Öğrenci Devamsızlık Toplamları</b>');
+  const yolKutu = PENCERE ? '' : `<label class="alan" style="margin:8px 0 0"><span>PDF dosyasının yolu <small>(tarayıcı kipinde elle yazılır)</small></span><input type="text" id="mkYol" placeholder="/Users/.../OOK08001R010.pdf"></label>`;
+  $('mkRapor').innerHTML = R ? `<div class="mk-rapor-ust"><div class="bilgi">Son rapor <b>${esc(tarihUzun(R.tarih))}${R.saat ? ' ' + esc(R.saat) : ''}</b> · <b>${R.ogrenci}</b> öğrencinin devamsızlığı${R.kasada_yok ? ` · ${R.kasada_yok} öğrenci listede yok` : ''}<br><small style="color:var(--mute)">Mektuba raporun tarihi yazılır; mektup yazmadan önce raporu güncel tutun.</small></div><button class="btn" id="mkRaporBtn" onclick="mkRaporSec()">${simge('indir')}Raporu güncelle</button></div>${yolKutu}<details class="mk-yol-d"><summary>Rapor e-Okul'da nerede?</summary><div class="mk-yol">${yolu}</div></details>`
+    : `<p style="margin:0;font-size:13px;color:var(--ink2)">Devamsızlık sayıları e-Okul'un raporundan gelir: raporu PDF olarak indirip buraya yükleyin, bütün öğrencilerin devamsızlığı bir seferde alınır.</p><div class="mk-yol">${yolu}</div>${yolKutu}<div class="dugmeler"><button class="btn p" id="mkRaporBtn" onclick="mkRaporSec()">${simge('indir')}PDF seç ve oku</button></div>`;
+}
+async function mkRaporSec(){
+  let yol;
+  if (PENCERE){ const r = await api.cagir('dosya_sec', 'pdf', false); if (r.hata){ toast(r.hata, 'err'); return; } yol = (r.yollar || [])[0]; }
+  else { yol = ($('mkYol') && $('mkYol').value.trim()) || ''; if (!yol){ if ($('mkYol')) $('mkYol').focus(); toast('PDF dosyasının yolunu yazın.', 'err'); return; } }
+  if (!yol) return;
+  const b = $('mkRaporBtn'); b.disabled = true; pill('Rapor okunuyor…', 'busy');
+  const r = await api.cagir('devamsizlik_oku', yol); b.disabled = false; pill('hazır');
+  if (r.hata){ toast(r.hata, 'err'); return; }
+  const D = r.durumlar; const bilgi = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.1"/></svg>';
+  const yok = r.kasada_yok.length ? `<div class="uyari-kutu">${bilgi}<span><b>${r.kasada_yok.length}</b> öğrenci programdaki listede yok; onların sayıları alınmaz: ${r.kasada_yok.slice(0, 10).map(x => esc(x.no + ' ' + baslikHarf(x.ad) + (x.sinif ? ' (' + x.sinif + ')' : ''))).join(', ')}${r.kasada_yok.length > 10 ? ` ve ${r.kasada_yok.length - 10} öğrenci daha` : ''}. Nakil gelen öğrenciyi Öğrenciler sayfasından ekleyip raporu yeniden yükleyin.</span></div>` : '';
+  const farkli = r.ad_farkli.length ? `<div class="uyari-kutu">${bilgi}<span><b>${r.ad_farkli.length}</b> öğrencinin numarası tutuyor ama adı tutmuyor; alınmadı: ${r.ad_farkli.slice(0, 6).map(x => esc(x.no + ' ' + baslikHarf(x.rapordaki) + ' / ' + baslikHarf(x.kasadaki))).join(', ')}.</span></div>` : '';
+  modal(`<div class="p-kart genis"><h2>Devamsızlık raporu okundu</h2>
+    <p class="aciklama">${esc(r.dosya)} · ${r.sayfa} sayfa · raporun alındığı gün <b>${esc(tarihUzun(r.tarih))}${r.saat ? ' ' + esc(r.saat) : ''}</b>. Mektuplarda başarı durumunu etkileyen (karneye yansıyan) devamsızlık kullanılır.</p>
+    <div class="sayilar">${sayiKutu('mavi', 'kisiler', 'Eşleşen öğrenci', r.eslesen, r.ogrenci + ' öğrenciden, ' + r.sube + ' şube')}${sayiKutu('kirmizi', 'sinir', 'Sınırı aşan', D.asti, D.sinirda ? '+' + D.sinirda + ' öğrenci sınırda' : 'devamsızlıktan başarısız')}${sayiKutu('turuncu', 'saat', 'Sınıra yaklaşan', D.yaklasti, 'birkaç gün kaldı')}${sayiKutu('yesil', 'kalkan', 'Sınırın altında', D.normal)}</div>
+    ${r.onceki ? `<div class="uyari-kutu bilgi">${bilgi}<span>Önceki rapor (${esc(tarihUzun(r.onceki))}) bu raporla yenilenir. Verilmiş mektupların kayıtları değişmez.</span></div>` : ''}${yok}${farkli}
+    ${(r.uyarilar || []).map(u => `<div class="uyari-kutu">${bilgi}<span>${esc(u)}</span></div>`).join('')}
+    <div class="p-alt"><button class="btn" onclick="modalKapat()">Vazgeç</button><span class="bosluk"></span><button class="btn p" id="mkAktarBtn" onclick="mkRaporAktar()">Kasaya yaz</button></div></div>`);
+}
+async function mkRaporAktar(){
+  await birKez('mkAktar', async () => {
+    const r = await api.cagir('devamsizlik_aktar'); if (r.hata){ toast(r.hata, 'err'); return; }
+    modalKapat(); toast(`${r.eslesen} öğrencinin devamsızlığı alındı.`, 'ok'); await mkListeYukle();
+    if (MOGR){ const o = await api.cagir('ogrenci', MOGR.no); if (!o.hata){ MOGR = o.ogrenci; mkFormCiz(); } }
+    if (OGR){ const o = await api.cagir('ogrenci', OGR.no); if (!o.hata){ OGR = o.ogrenci; devamsizlikCiz(); } }
+  });
+}
+function mkListeCiz(){
+  const el = $('mkListe'); if (!MKL){ el.innerHTML = ''; return; }
+  const L = MKL.ogrenciler || []; const S = MKL.sayilar;
+  if (!L.length){ el.innerHTML = MKL.rapor ? '<div class="bos">Raporda programdaki öğrencilerden kimse yok.</div>' : '<div class="bos-durum"><b>Önce e-Okul raporunu yükleyin</b><p>Rapor yüklenince sınırı aşan ve sınıra yaklaşan öğrenciler burada listelenir; mektup tek tek ya da toplu yazdırılır. Öğrenciyi yukarıdan arayarak da seçebilirsiniz.</p></div>'; return; }
+  const G = L.filter(x => (MK_FILTRE === 'hepsi' || x.kod !== 'normal') && (!MK_SINIF || x.sinif === MK_SINIF));
+  const risk = S.asti + S.sinirda + S.yaklasti; const hepsi = G.length && G.every(x => MK_SEC.has(String(x.no)));
+  el.innerHTML = `<div class="dk-sayilar">${sayiKutu('kirmizi', 'sinir', 'Sınırı aşan', S.asti, S.sinirda ? '+' + S.sinirda + ' sınırda' : 'başarısız')}${sayiKutu('turuncu', 'saat', 'Yaklaşan', S.yaklasti, 'az kaldı')}${sayiKutu('yesil', 'zarf', 'Mektup', MKL.mektup, 'bu yıl')}</div>
+    <div class="mk-liste-bar"><div class="cipler"><button type="button" class="cip ${MK_FILTRE === 'risk' ? 'on' : ''}" onclick="mkFiltre('risk')">Sınırda ve yaklaşan <small>${risk}</small></button><button type="button" class="cip ${MK_FILTRE === 'hepsi' ? 'on' : ''}" onclick="mkFiltre('hepsi')">Hepsi <small>${L.length}</small></button></div>
+      <select id="mkSinif" onchange="MK_SINIF = this.value; mkListeCiz()"><option value="">Bütün sınıflar</option>${MKL.siniflar.map(c => `<option value="${esc(c.anahtar)}"${c.anahtar === MK_SINIF ? ' selected' : ''}>${esc(c.kisa)}</option>`).join('')}</select></div>
+    ${!G.length ? `<div class="bos">${MK_FILTRE === 'risk' ? 'Sınıra yaklaşan öğrenci yok. Bütün öğrenciler için "Hepsi"ni seçin.' : 'Bu süzgece uyan öğrenci yok.'}</div>` : `<div class="mk-tablo-kutu"><table class="liste tikla mk-tablo"><thead><tr><th><input type="checkbox" id="mkHepsi" title="Görünenlerin hepsi" onclick="mkHepsiSec(this.checked)"${hepsi ? ' checked' : ''}></th><th>Öğrenci</th><th class="sag">Özürsüz</th><th class="sag">Toplam</th><th>Durum</th></tr></thead><tbody>` +
+      G.map(x => `<tr data-no="${esc(String(x.no))}" onclick="mkOgrenciSec('${esc(String(x.no))}')"><td onclick="event.stopPropagation()"><input type="checkbox" data-no="${esc(String(x.no))}"${MK_SEC.has(String(x.no)) ? ' checked' : ''} onchange="mkSecDegis(this)"></td><td><b>${esc(x.ad)}</b><span class="alt-satir">${esc(x.no)} · ${esc(x.sinif_kisa)}${x.mektup ? ` · ${x.mektup} mektup` : ''}${x.ozel ? ' · özel sınır' : ''}</span></td><td class="sag nw"><b>${fmtNum(x.ozursuz)}</b><span class="alt-satir">/ ${x.sinir_ozursuz}</span></td><td class="sag nw"><b>${fmtNum(x.toplam)}</b><span class="alt-satir">/ ${x.sinir_toplam}</span></td><td class="nw"><span class="rozet ${x.kod}">${esc(x.durum_ad)}</span></td></tr>`).join('') + '</tbody></table></div>'}
+    <div class="mk-toplu"><button class="btn" id="mkTopluBtn" onclick="mkToplu()"${MK_SEC.size ? '' : ' disabled'}>${simge('yazici')}Seçilenlere toplu mektup (${MK_SEC.size})</button>${MK_SEC.size ? '<button class="btn bag" onclick="MK_SEC.clear(); mkListeCiz()">seçimi temizle</button>' : ''}<small>Toplu mektupta veli e-Okul'daki kayıtlı velidir, velinin imza tarihi boş kalır (imzalarken eliyle yazar). Her mektup tek sayfa; hepsi tek PDF'te.</small></div>`;
+}
+function mkFiltre(f){ MK_FILTRE = f; mkListeCiz(); }
+function mkSecDegis(cb){ if (cb.checked) MK_SEC.add(cb.dataset.no); else MK_SEC.delete(cb.dataset.no); mkListeCiz(); }
+function mkHepsiSec(v){ $('mkListe').querySelectorAll('tbody input[type=checkbox]').forEach(c => { if (v) MK_SEC.add(c.dataset.no); else MK_SEC.delete(c.dataset.no); }); mkListeCiz(); }
+async function mkToplu(){
+  const nolar = [...MK_SEC]; if (!nolar.length) return;
+  if (!(await sor('Toplu mektup hazırlansın mı?', `${nolar.length} öğrenciye birer sayfa mektup tek PDF olarak hazırlanır; her mektup ayrı kayıt numarasıyla Kayıtlar'a yazılır. Veli adı e-Okul'daki kayıtlı veli, velinin imza tarihi boş kalır.`, 'Hazırla ve yazdır'))) return;
+  await birKez('mkToplu', async () => {
+    pill('Mektuplar hazırlanıyor…', 'busy'); const r = await api.cagir('mektup_toplu', nolar, true); pill('hazır');
+    if (r.hata){ toast(r.hata, 'err'); return; }
+    MK_SEC.clear(); toast(`${r.n} mektup hazırlandı (${r.n > 1 ? r.ilk + ' – ' + r.son : r.ilk})${r.atlanan ? `, ${r.atlanan} öğrenci atlandı` : ''}; ${r.yazdirma === 'yazici' ? 'yazıcıya gönderildi.' : 'PDF açıldı, oradan yazdırın.'}`, 'ok');
+    mkListeYukle();
+  });
+}
+// öğrenci arama
+let MARA_Z = null;
+$('mq').addEventListener('input', () => { clearTimeout(MARA_Z); MARA_Z = setTimeout(mkAraCiz, 120); });
+$('mq').addEventListener('focus', mkAraCiz);
+$('mq').addEventListener('keydown', e => {
+  if ($('msonuclar').hidden) return;
+  if (e.key === 'ArrowDown'){ e.preventDefault(); MSON_IDX = Math.min(MSON.length - 1, MSON_IDX + 1); mkSonucBoya(); }
+  else if (e.key === 'ArrowUp'){ e.preventDefault(); MSON_IDX = Math.max(0, MSON_IDX - 1); mkSonucBoya(); }
+  else if (e.key === 'Enter'){ e.preventDefault(); if (MSON[MSON_IDX]) mkOgrenciSec(MSON[MSON_IDX].no); }
+  else if (e.key === 'Escape'){ $('msonuclar').hidden = true; }
+});
+document.addEventListener('click', e => { if (!e.target.closest('.arama')) $('msonuclar').hidden = true; });
+async function mkAraCiz(){
+  const q = $('mq').value.trim(); const box = $('msonuclar');
+  if (!q){ box.hidden = true; return; }
+  const r = await api.cagir('ara', q); if (r.hata) return;
+  MSON = r.sonuc || []; MSON_IDX = MSON.length ? 0 : -1;
+  box.innerHTML = MSON.length ? MSON.map(o => { const d = o.eokul_devamsizlik; return `<button type="button" class="snc" onclick="mkOgrenciSec('${esc(String(o.no))}')"><span class="no">${esc(o.no)}</span><span><span class="nm">${esc(o.ad)}</span><br><span class="dt">${esc(o.sinif_kisa)} · ${d ? `özürsüz ${fmtNum(d.ozursuz)}, toplam ${fmtNum(d.toplam)} gün` : 'raporda devamsızlık kaydı yok'}</span></span>${d ? `<span class="rozet ${d.kod} tag">${esc(d.durum_ad)}</span>` : ''}</button>`; }).join('')
+    : `<div class="bos">"${esc(q)}" ile eşleşen öğrenci yok.</div>`;
+  box.hidden = false; mkSonucBoya();
+}
+function mkSonucBoya(){ $('msonuclar').querySelectorAll('.snc').forEach((el, i) => { el.classList.toggle('on', i === MSON_IDX); if (i === MSON_IDX) el.scrollIntoView({block: 'nearest'}); }); }
+function mkVeliAday(a){ const std = ['Anne', 'Baba', 'Vasi'].includes(a.yakinlik); return {ad: a.ad, yakinlik: std ? a.yakinlik : 'Diğer', yakinlik_aciklama: std || a.yakinlik === 'Diğer' ? '' : a.yakinlik, tel: a.tel || ''}; }
+async function mkOgrenciSec(no, kayit){
+  if (!kayit && MK_KIRLI && MOGR && String(MOGR.no) !== String(no) && !(await sor('Öğrenci değiştirilsin mi?', 'Bu mektup kaydedilmedi; girilen bilgiler silinecek.', 'Değiştir', true))) return;
+  if (!MKL) await mkListeYukle();
+  const r = await api.cagir('ogrenci', no); if (r.hata){ toast(r.hata, 'err'); return; }
+  MOGR = r.ogrenci; $('mq').value = ''; $('msonuclar').hidden = true;
+  if (!kayit){ MK = Object.assign(mkBos(), {ogrenci_no: MOGR.no, durum: MOGR.devam_durumu || 'genel'}); const a = (MOGR.veli_adaylari || [])[0]; if (a) Object.assign(MK.veli, mkVeliAday(a)); mkKirli(false); }
+  mkFormCiz(); setTimeout(() => { if ($('mkVAd') && !$('mkKalan').hidden) $('mkVAd').focus({preventScroll: true}); }, 30);
+}
+async function mkDegistir(){ if (MK_KIRLI && !(await sor('Öğrenci değiştirilsin mi?', 'Bu mektup kaydedilmedi; girilen bilgiler silinecek.', 'Değiştir', true))) return; mkSifirla(); }
+async function mkYeni(){ if (MK_KIRLI && !(await sor('Yeni mektuba geçilsin mi?', 'Bu mektup kaydedilmedi; girilen bilgiler silinecek.', 'Yeni mektup', true))) return; mkSifirla(); }
+function mkSifirla(){ MOGR = null; MK = mkBos(); MK_ONZ = null; mkKirli(false); mkFormCiz(); mkListeYukle(); $('mq').value = ''; $('mq').focus(); }
+function mkKagitBos(metin){ $('mkKagit').innerHTML = `<div class="mk-bos"><div>${metin}</div></div>`; }
+function mkFormCiz(){
+  const var_ = !!MOGR, d = var_ && MOGR.eokul_devamsizlik;
+  $('mkSec').hidden = var_; $('mkOgr').hidden = !var_; $('mkKalan').hidden = !d;
+  if (!var_){ mkKagitBos('Öğrenciyi seçin.<br>Mektup, siz bilgileri girdikçe burada oluşur;<br>yazıcıdan tam olarak böyle çıkar (tek A4 sayfa).'); return; }
+  const o = MOGR;
+  $('mkOgr').innerHTML = `<div class="ogr-kart">${o.foto ? `<img class="foto" src="${o.foto}" style="transform:rotate(${o.foto_donus || 0}deg)" alt="">` : '<div class="foto bos">fotoğraf yok</div>'}
+    <div style="min-width:0"><div class="ad">${esc(o.ad)}</div>
+      <div class="satir"><b>${esc(o.sinif_ad)}</b> ${esc(o.alan_metni ? '· ' + o.alan_metni : '')} · Okul no <b>${esc(o.no)}</b></div>
+      ${d ? `<div class="satir">e-Okul (${esc(tarihUzun(d.tarih))}): özürsüz <b>${fmtNum(d.ozursuz)}</b>, özürlü <b>${fmtNum(d.ozurlu)}</b>, toplam <b>${fmtNum(d.toplam)} gün</b></div><div class="satir"><span class="rozet ${d.kod}">${esc(d.durum_ad)}</span></div>`
+        : '<div class="satir"><span class="rozet w">Raporda devamsızlık kaydı yok</span></div><div class="satir">e-Okul raporunu güncelleyin; öğrenci listede yoksa raporda da yoktur.</div>'}</div>
+    <div class="eylem"><button class="btn kucuk" onclick="mkDegistir()">Değiştir</button><button class="btn kucuk" onclick="dilekceYaz('${esc(String(o.no))}')">Dilekçe</button></div></div>`;
+  if (!d){ mkKagitBos('Bu öğrencinin e-Okul devamsızlık kaydı yok.<br>Önce raporu yükleyin ya da güncelleyin.'); return; }
+  mkVeliCiz();
+  $('mkTarih').value = MK.tarih; $('mkImza').checked = !!MK.imza_tarihi_yaz;
+  $('mkDurum').innerHTML = (MKL ? MKL.durumlar : [{kod: 'genel', ad: 'Genel (md. 36/5-a)'}]).map(x => `<option value="${esc(x.kod)}"${x.kod === MK.durum ? ' selected' : ''}>${esc(x.ad)}</option>`).join('');
+  $('mkDAd').value = MK.duzenleyen.ad || ''; $('mkDUnvan').value = MK.duzenleyen.unvan || '';
+  document.querySelectorAll('#mkForm .hata').forEach(e => e.classList.remove('hata'));
+  mkOzetCiz(); mkOnizle();
+}
+function mkVeliCiz(){
+  const adaylar = (MOGR && MOGR.veli_adaylari) || []; const v = MK.veli;
+  $('mkVeliCipler').innerHTML = adaylar.map((a, i) => `<button type="button" class="cip ${v.ad === a.ad ? 'on' : ''}" onclick="mkVeliSec(${i})"><small>${esc(a.yakinlik)}${a.kayitli ? ' · kayıtlı' : ''}:</small> ${esc(a.ad)}</button>`).join('') +
+    `<button type="button" class="cip ${v.yakinlik === 'Diğer' && !adaylar.some(a => a.ad === v.ad) ? 'on' : ''}" onclick="mkVeliDiger()">Diğer</button>`;
+  $('mkVAd').value = v.ad; $('mkVYak').value = v.yakinlik; $('mkVYakAc').hidden = v.yakinlik !== 'Diğer'; $('mkVYakAc').value = v.yakinlik_aciklama || '';
+  $('mkVTel').value = v.tel || ''; $('mkVTc').value = v.tc || ''; $('mkVAdres').value = v.adres || '';
+}
+function mkVeliSec(i){ const a = MOGR.veli_adaylari[i]; Object.assign(MK.veli, mkVeliAday(a), {tc: ''}); mkVeliCiz(); mkDegisti(); }
+function mkVeliDiger(){ MK.veli = {ad: '', yakinlik: 'Diğer', yakinlik_aciklama: '', tc: '', tel: '', adres: MK.veli.adres || ''}; mkVeliCiz(); mkDegisti(); $('mkVAd').focus(); }
+function mkDegisti(){ mkKirli(); mkOzetCiz(); mkOnizle(); }
+function mkOnizle(){ clearTimeout(MK_ZAMAN); MK_ZAMAN = setTimeout(mkOnizleSimdi, 260); }
+async function mkOnizleSimdi(){
+  if (!MOGR || !MOGR.eokul_devamsizlik) return; const n = ++MK_SAYAC;
+  const r = await api.cagir('mektup_onizle', MK); if (n !== MK_SAYAC) return;
+  if (r.hata){ if (!r.kilit){ $('mkUyari').textContent = r.hata; $('mkUyari').hidden = false; } return; }
+  $('mkUyari').hidden = true; MK_ONZ = r;
+  let im = $('mkResim'); if (!im){ $('mkKagit').innerHTML = '<img id="mkResim" alt="Mektubun önizlemesi">'; im = $('mkResim'); }
+  im.src = r.resim;
+  $('mkDurumOzet').innerHTML = `<div class="mk-durum ${esc(r.durum.kod)}"><b>${esc(r.durum_ad)}</b>${esc(r.durum_cumlesi)}<br><small>Sınır: özürsüz ${r.sinir.ozursuz}, toplam ${r.sinir.toplam} gün (yönetmelik md. 36/5-${esc(r.sinir.bent)}).</small></div>`;
+}
+function mkOzetCiz(){
+  $('mkOzet').innerHTML = `<b>${MK.no_metni ? 'Kayıt ' + esc(MK.no_metni) : 'Kaydedilmedi'}</b>${MK.no_metni ? (MK_KIRLI ? 'değişti; kaydedince aynı numarayla güncellenir' : 'kayıtlı') : 'devamsızlık durumu bildirimi'}`;
+  $('mkYazdirBtn').innerHTML = `${simge('yazici')}${MK.no_metni && !MK_KIRLI ? 'Yeniden yazdır' : 'Kaydet ve yazdır'}`;
+}
+function mkAlanIsaretle(alan){
+  const e = {veli_ad: 'mkVAd', veli_tc: 'mkVTc', veli_yakinlik: 'mkVYakAc', tarih: 'mkTarih'}[alan];
+  if (e && $(e)){ $(e).classList.add('hata'); $(e).focus(); $(e).scrollIntoView({block: 'center', behavior: 'smooth'}); }
+}
+async function mkKaydet(yazdir){
+  if (!MOGR){ toast('Önce öğrenciyi seçin.', 'err'); $('mq').focus(); return; }
+  await birKez('mkKaydet', async () => {
+    const r = await api.cagir('mektup_kaydet', MK, yazdir);
+    if (r.hata){ toast(r.hata, 'err'); if (r.alan) mkAlanIsaretle(r.alan); return; }
+    MK.id = r.id; MK.no_metni = r.no_metni; mkKirli(false); mkOzetCiz(); mkOnizle();
+    toast(yazdir ? (r.yazdirma === 'yazici' ? `Kaydedildi (${r.no_metni}) ve yazıcıya gönderildi.` : `Kaydedildi (${r.no_metni}); PDF açıldı, oradan yazdırın.`) : `Kaydedildi (${r.no_metni}).`, 'ok');
+    const oz = await api.cagir('ozet'); if (!oz.hata){ OZ = oz; ustBilgi(); }
+    const o = await api.cagir('ogrenci', MOGR.no); if (!o.hata) MOGR = o.ogrenci;
+    mkListeYukle();
+  });
+}
+async function mkKayitAc(id){
+  const r = await api.cagir('mektup', id); if (r.hata){ toast(r.hata, 'err'); return; }
+  const x = r.mektup;
+  MK = {id: x.id, no_metni: x.no_metni, ogrenci_no: x.ogrenci_no, veli: Object.assign(mkBos().veli, x.veli), tarih: x.tarih, imza_tarihi_yaz: !!x.imza_tarihi, durum: x.durum || 'genel', duzenleyen: Object.assign({}, x.duzenleyen)};
+  sayfa('mektup'); await mkOgrenciSec(x.ogrenci_no, true); mkKirli(false); mkOzetCiz();
+}
+async function mkKayitYazdir(id){ const r = await api.cagir('mektup_yazdir', id, $('kyYil').value || OZ.yil); if (r.hata){ toast(r.hata, 'err'); return; } toast(r.yazdirma === 'yazici' ? 'Yazıcıya gönderildi.' : 'PDF açıldı; oradan yazdırın.', 'ok'); }
+async function mkKayitSil(id){ if (!(await sor('Kayıt silinsin mi?', 'Bu mektubun kaydı silinecek (PDF dosyası Belgeler klasöründe kalır).', 'Sil', true))) return; const r = await api.cagir('mektup_sil', id); if (r.hata){ toast(r.hata, 'err'); return; } if (MK.id === id){ MK.id = null; MK.no_metni = null; } toast('Kayıt silindi.', 'ok'); kayitlarYukle(); }
+document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p' && SAYFA === 'mektup' && $('modal').hidden && !$('ana').hidden){ e.preventDefault(); mkKaydet(true); } });
+
 // ------------------------------------------------------------------ kayıtlar
 async function kayitlarAc(){ $('kyYil').innerHTML = (OZ.yillar || [OZ.yil]).map(y => `<option${y === OZ.yil ? ' selected' : ''}>${y}</option>`).join(''); await kayitlarYukle(); }
 async function kayitlarYukle(){
@@ -954,6 +1210,10 @@ async function kayitlarYukle(){
   const b = await api.cagir('belgeler', yil); const B = (b.belgeler || []);
   $('kyBelgeler').innerHTML = !B.length ? '<div class="bos">Bu yıl verilen öğrenci belgesi yok.</div>' : `<table class="liste"><thead><tr><th>Sıra</th><th>Tarih</th><th>Öğrenci</th><th>Sınıf</th><th></th></tr></thead><tbody>` +
     B.map(x => `<tr><td class="nw">${x.no}</td><td class="nw">${esc(tarihTr(x.tarih))}</td><td><b>${esc(x.ogrenci.ad)}</b><span class="alt-satir">No ${esc(x.ogrenci.no)}</span></td><td class="nw">${esc(x.ogrenci.sinif_kisa || '')}</td><td class="nw sag"><button class="btn kucuk" onclick="ogrenciBelgesi('${esc(String(x.ogrenci_no))}')">Yeniden ver</button> <button class="btn kucuk d" onclick="belgeSil('${x.id}')">Sil</button></td></tr>`).join('') + '</tbody></table>';
+  const mm = await api.cagir('mektuplar', yil); const ML = mm.mektuplar || [];
+  $('kyMektuplar').innerHTML = !ML.length ? '<div class="bos">Bu yıl verilen devamsızlık mektubu yok.</div>' : `<table class="liste"><thead><tr><th>No</th><th>Tarih</th><th>Öğrenci</th><th>Sınıf</th><th>Veli</th><th class="sag">Özürsüz / toplam</th><th>Durum</th><th></th></tr></thead><tbody>` +
+    ML.map(x => `<tr><td class="nw">${esc(x.no_metni)}</td><td class="nw">${esc(x.tarih_kisa)}${x.toplu ? '<span class="alt-satir">toplu</span>' : ''}</td><td><b>${esc(x.ogrenci.ad)}</b><span class="alt-satir">No ${esc(x.ogrenci.no)}</span></td><td class="nw">${esc(x.ogrenci.sinif_kisa || '')}</td><td>${esc(x.veli.ad || '-')}</td><td class="sag nw">${fmtNum(x.ozursuz)} / ${fmtNum(x.toplam)}</td><td class="nw"><span class="rozet ${esc(x.kod)}">${esc(x.durum_ad)}</span></td>
+      <td class="nw sag"><button class="btn kucuk" onclick="mkKayitAc('${esc(x.id)}')">Aç</button> <button class="btn kucuk" onclick="mkKayitYazdir('${esc(x.id)}')">Yazdır</button> <button class="btn kucuk d" onclick="mkKayitSil('${esc(x.id)}')">Sil</button></td></tr>`).join('') + '</tbody></table>';
 }
 async function kayitYazdir(id){ const r = await api.cagir('izin_yazdir', id); if (r.hata){ toast(r.hata, 'err'); return; } toast(r.yazdirma === 'yazici' ? 'Yazıcıya gönderildi.' : 'PDF açıldı; oradan yazdırın.', 'ok'); }
 async function kayitSil(id){ if (!(await sor('Kayıt silinsin mi?', 'Bu dilekçe kaydı kalıcı olarak silinecek; bu işlem geri alınamaz.', 'Kaydı sil', true))) return; const r = await api.cagir('izin_sil', id); if (r.hata){ toast(r.hata, 'err'); return; } if (F.id === id){ F.id = null; F.no_metni = null; } toast('Kayıt silindi.', 'ok'); kayitlarYukle(); const oz = await api.cagir('ozet'); if (!oz.hata){ OZ = oz; ustBilgi(); } }
@@ -1092,7 +1352,7 @@ function ayarlarCiz(){
       <div class="dugmeler" style="margin-top:0"><button class="btn kucuk" onclick="kapaliEkle()">Gün ekle</button></div></div>
     <div class="kart"><h3>Devamsızlık sınırları</h3>
       <div class="iki"><label class="alan"><span>Özürsüz devamsızlık sınırı (gün)</span><input type="number" min="1" value="${esc(A.sinir_ozursuz)}" onchange="ayar({sinir_ozursuz: this.value})"></label><label class="alan"><span>Toplam devamsızlık sınırı (gün)</span><input type="number" min="1" value="${esc(A.sinir_toplam)}" onchange="ayar({sinir_toplam: this.value})"></label></div>
-      <small style="color:var(--mute)">Dilekçeye devamsızlık durumu yazıldığında uyarı bu sınırlara göre verilir.</small></div>
+      <small style="color:var(--mute)">Dilekçedeki uyarılar ve devamsızlık mektubu bu sınırları kullanır (yönetmelik md. 36/5-a: özürsüz 10, toplam 30 gün). Özel durumdaki öğrencinin sınırı (md. 36/5-b) Devamsızlık mektubu sayfasında öğrenci başına seçilir.</small></div>
     <div class="kart"><h3>Kilit ve güvenlik</h3>
       <label class="alan" style="max-width:260px"><span>Kendiliğinden kilitlenme</span><select onchange="ayar({kilit_dakika: this.value})">${[[0, 'Kapalı'], [5, '5 dakika'], [10, '10 dakika'], [15, '15 dakika'], [30, '30 dakika'], [60, '1 saat']].map(([v, l]) => `<option value="${v}"${+A.kilit_dakika === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
       <label class="check"><input type="checkbox" ${A.gelistirici_kurtarma !== false ? 'checked' : ''} onchange="gelistirici(this.checked)"> Şifre ve kurtarma anahtarı kaybolursa geliştiriciden tek kullanımlık kod istenebilsin</label>
@@ -1170,6 +1430,7 @@ const SIMGE = {
   saat: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
   yon: '<polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
   odul: '<circle cx="12" cy="8" r="6"/><path d="M15.48 12.89 17 22l-5-3-5 3 1.52-9.11"/>',
+  zarf: '<path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22,6 12,13 2,6"/>',
 };
 const simge = ad => `<svg viewBox="0 0 24 24">${SIMGE[ad] || ''}</svg>`;
 const KART_TEMA = [
@@ -1180,9 +1441,10 @@ const KART_TEMA = [
   [/^Okul$/, 'okul', 'lacivert'], [/^Dilekçe$/, 'belge', 'mavi'], [/^Öğrenci belgesi/, 'kimlik', 'camgobegi'], [/^Yazdırma/, 'yazici', 'gri'],
   [/^Öğretim yılı/, 'takvim', 'yesil'], [/^Okulun kapalı günleri/, 'takvim', 'turuncu'], [/^Devamsızlık sınırları/, 'sinir', 'kirmizi'],
   [/^Kilit ve güvenlik/, 'kalkan', 'yesil'], [/^Belgeler klasörü/, 'dosya', 'gri'],
+  [/^e-Okul devamsızlık raporu/, 'indir', 'sari'], [/^Veli$/, 'kisiler', 'yesil'], [/^Mektup$/, 'zarf', 'mor'], [/^Devamsızlık mektupları/, 'zarf', 'kirmizi'],
 ];
 function kartSusle(kok){
-  (kok || document).querySelectorAll('.kart > h3:first-child, #dkOgrKart > #dkSec > h3:first-child').forEach(h => {
+  (kok || document).querySelectorAll('.kart > h3:first-child, #dkOgrKart > #dkSec > h3:first-child, #mkOgrKart > #mkSec > h3:first-child').forEach(h => {
     if (h.querySelector(':scope > .rz')) return;                      // kart yeniden çizilince başlık yeniden süslenir
     const ad = (h.firstChild && h.firstChild.nodeType === 3 ? h.firstChild.textContent : h.textContent).trim();
     const T = KART_TEMA.find(([r]) => r.test(ad)); if (!T) return;

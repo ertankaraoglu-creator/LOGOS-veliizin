@@ -17,6 +17,23 @@ Tarih, komut, süre, sonuç, öğrenilen. Gerçek veriyle yapılanlar yalnız sa
 - Sonuç: `eokul.oku` üçünü de 'genel', kimlik listesini 'kimlik' tanıdı; bütün alanlar beklenenle aynı; boş bırakılan fotoğraf None.
 - Öğrenilen: gerçek düzeni taklit için çerçeve dikdörtgeni şart (`_bloklar` önce dikdörtgenlere bakıyor).
 
+## D11 - 15.12.2026 - e-Okul "Öğrenci Devamsızlık Toplamları" (OOK08001R010) ve devamsızlık mektubu
+- Komut: pdfplumber ile kelimeler (x_tolerance 1.5), satırlar 3 pt tölerans; gerçek PDF yalnız bulutta, depo dışında (`/home/claude/gizli_dev`), sonuçlar
+  yalnız sayıyla. `uygulama/devamsizlik.py` (`dosya_oku`) 42 sayfayı 1,2 sn'de okudu.
+- Düzen: başlıkta "2026-2027 Öğretim Yılı AMP - 9. Sınıf / B Şubesi (HASTA VE YAŞLI HİZMETLERİ ALANI)" (yıl başta, alan ayraç içinde: genel
+  listeden farklı; `baslik_coz`'a çevrilip aynı şube anahtarı kurulur). Sütun başlıkları: NUMARASI x49, ADI x93, DÖNEMİ x284; "Sisteme Kayıt
+  Edilen" ÖZÜRSÜZ / ÖZÜRLÜ / TOPLAM (sağ kenar 341 / 379 / 412) ve "*Başarı Durumunu Etkileyen (Karne)" (475 / 513 / 555); sayılar sağa yaslı,
+  sağ kenarı başlığınkinden en çok 5 pt uzakta. I. dönem satırında virgüllü ("57,5"), Toplamlar satırında noktalı ("57.5") sayı. Sınırı
+  aşanda Toplamlar satırının solunda "* Devamsızlıktan Başarısız". Altbilgi "15/12/2026 20:20:58 4" (raporun alındığı an). Öğrenci satırları
+  sayfa sonunda bölünebiliyor (bir öğrencinin I. dönemi bir sayfada, Toplamlar'ı ötekinde).
+- Sonuç: 651 öğrenci, 26 şube, hepsinde I. dönem; 17 "başarısız" işaretli (işaret ile karne toplamı > 30 ya da özürsüz > 10 bire bir tutuyor);
+  339 öğrencide karnedeki özürlü sistemdekinden az (özürsüz hep aynı). Dönemlerin toplamı Toplamlar satırını tutuyor; okunamayan satır yok.
+- Mektup: KeepInFrame'in küçültmesi sabit genişlikli tabloları yazıdan dar bırakıyordu (tablo %87, yazı %100). Çözüm: yazı ve boşluklar bir
+  katsayıyla (k) kurulur, sayfaya sığana kadar k 0,03 adımla küçülür (`_sigdir`, en çok %22); KeepInFrame yalnız son çare. En uzun mektup
+  (iki dönem, T.C., telefon, adres, sistem notu) k = 0,97'de sığdı. Siyah beyaz: yazı renklerinin parlaklığı ≤ 0,35 (`devamsizlik_sina` ölçer).
+- mevzuat.gov.tr'ye bulutun ağından ulaşılamadı (zaman aşımı); metin Ertan'ın Mac'indeki bağlantıyla indirildi (md. 35, 36; 705 KB HTML).
+- Öğrenilen: önizleme gerçek PDF'in pypdfium2 görüntüsü (bellekte, diske yazılmaz; ~0,05 sn): kağıttaki ile ekrandaki birebir aynı.
+
 ## D9 - 09.12.2026 - Aynı harfli şubeler karışıyordu (uydurma okul; Ertan: "biri AMP, öteki sınavlı ATP")
 - Bulgu: Ertan'ın arkadaşı Veli İzin'in bu okulun PDF'lerini okuduğunu söylemişti (LOGOS Disiplin 1.7.2 aynı okulun sınıf listesini hiç
   okuyamıyordu, Disiplin D40). Okuma doğru, birleştirme yanlış: `python3 - <<…eokul_ornek + E.birlestir…` (1 sn) iki 9/A (AMP "MUHASEBE VE

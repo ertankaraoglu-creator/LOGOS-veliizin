@@ -49,6 +49,25 @@ ve LOGOS Disiplin'in (`../LOGOS DİSİPLİN/CLAUDE.md`) kuralları burada da ge�
 - **Site** (Ertan 03.11.2026 21:21): https://dersdagitim.com/veli-izin, LOGOS deposunun `site/veli-izin.html`'i; indirme `/indir/veli-izin` bu deponun `releases/latest/download/LOGOS-Veli-Izin-kurulum.exe`'sine (depo gizlenirse kırılır). Görseller `deneyler/site_ekran.py <LOGOS/site>` (uydurma okul; ekrandaki kimlik numarası 10000000146); özellik eklenince görseller ve sayfanın metni de güncellenir. Sitede yeni görselin adı değişir (`/ekran/*` bir hafta önbellekte).
 - Açılış görseli (`paket/acilis.png`, Windows'ta paket açılırken) `paket/acilis_uret.py` ile üretilir (adı `surum.AD`'dan; Disiplin'den kopya
   "Disiplin" yazıyordu, Ertan 21:11).
+- **Devamsızlık mektubu** (Ertan 15.12.2026 20:27-20:43; kenar çubuğunda Dilekçe'nin altında, sayfa `mektup`): e-Okul › Ortaöğretim Kurum
+  İşlemleri › Devamsızlık İşlemleri › Günlük Devamsızlık Girişi › Yazdır › **OOK08001R010 Öğrenci Devamsızlık Toplamları** › Tümü › PDF bir kez
+  yüklenir (`uygulama/devamsizlik.py`; düzen D11), bütün öğrencilerin sayıları gelir. Kullanılan sayı **"başarı durumunu etkileyen (karne)"**
+  sütunu (Ertan: "karne durumunu etkileyen kısım önemli"); sistemdeki farklıysa mektupta tek satır not. Mektup **tek A4** ("tek A4'te işi
+  bitirmeliyiz": `belge._sigdir` yazıyı ve boşlukları küçültür, sayfa eklenmez), resmî ama özenli ("havalı, premium, resmiyetten uzaklaşmamalı"),
+  **siyah beyaz yazıcıda yazılar koyu** ("renkli yazılar silik çıkmasın": yazı renklerinin parlaklığı ≤ 0,35, anlam renkte değil yazıda;
+  `devamsizlik_sina` ölçer). İçerik: antet + logo, öğrenci, dönem dönem tablo + sınır + kalan, değerlendirme (`DV.durum`: normal / yaklaştı
+  (özürsüzde ≤ 3, toplamda ≤ 5 gün kaldı) / sınırda / aştı (sınırdan büyük ya da e-Okul "Devamsızlıktan Başarısız")), yönetmelik hükümleri
+  (`DV.hukumler`, md. 35/1, 36/1, 36/2-b, 36/5-a veya -b, 36/7; meslek okulunda işletme sözleşmesi cümlesi), **velinin beyanı** ("okudum,
+  anladım"; adı soyadı + "öğrencinin annesi", isteğe bağlı T.C., cep telefonu, adres; imza; **imza tarihi** mektup tarihi ya da boş), **okul
+  idaresi** (müdür yardımcısı: `ayarlar.mektup_ad` / `mektup_unvan`, boşsa `onay_ad` / `onay_unvan`). Özel sınır (md. 36/5-b: 40, 60, 70 gün)
+  öğrenci başına (`ogrenci.devam_durumu`; mektupta durumun adı yazılmaz, yalnız bent) ve dilekçe uyarıları da onu kullanır
+  (`Api._dilekce_ayarlari`). Liste (sınırı aşan / yaklaşan, kenar çubuğunda rozet), **toplu mektup** (kayıtlı veli, imza tarihi boş, tek PDF),
+  kayıt no `2026-27/M0001`, Kayıtlar'da "Devamsızlık mektupları". Önizleme gerçek PDF'in görüntüsü (`BL.pdf_resmi`, pypdfium2, diske
+  yazılmaz). **Dilekçeye bağ** (Ertan 20:29 "bu bilgi izin dilekçesi hazırlanırken de kullanılabilir"): öğrenci seçilince devamsızlık bölümü
+  rapordaki sayılarla dolar, `izin.devamsizlik.tarih` = raporun günü; dilekçede başlık "e-Okul, <gün> tarihi itibarıyla", raporun gününden
+  **sonraki** izin günleri "bu izinle birlikte"ye eklenir; elle değiştirilince `tarih` düşer (eski kural: dilekçe tarihi ve sonrası).
+- Yönetmelik metni mevzuat.gov.tr'deki güncel hâlden (15.12.2026; md. 36/5-b son değişiklik RG 22/2/2025-32821). Yönetmelik değişirse
+  `DV.hukumler`, `DV.DURUMLAR` ve sayfadaki metin güncellenir.
 
 ## Veri ve güvenlik
 - Öğrenci listesi, fotoğraflar, kimlik numaraları, veli bilgileri okulun hassas verisidir. **Veri okuldan çıkmaz**: program hiçbir sunucuya
@@ -67,6 +86,10 @@ ve LOGOS Disiplin'in (`../LOGOS DİSİPLİN/CLAUDE.md`) kuralları burada da ge�
   fotoğraf `foto_elle` ile korunur). Kimlik numarası
   "Fotoğraflı-Kimlik Bilgili Öğrenci Listesi"nden ya da elle (öğrenci belgesi için). Ev, gelir, ısınma, hastalık, kardeş, devamsızlık alanları
   okunmaz (`eokul.ETIKET` dışındakiler atılır; `eokul_sina` denetler). Yeni alan alınacaksa gerekçesi yazılır.
+  **Devamsızlık** genel listeden yine okunmaz; ayrı rapordan (OOK08001R010) alınır. Gerekçe: Ertan istedi (15.12.2026, devamsızlık mektubu ve
+  dilekçedeki devamsızlık bölümü, yönetmelik md. 36/5-a "durumları yazılı olarak velilerine bildirilir"). Kasaya yalnız numara ve sayılar
+  (`yillar[yıl].devamsizlik.ogrenciler[no]` = dönemler, toplamlar, başarısız işareti, raporun günü); rapordaki ad yalnız eşleştirmede okunur,
+  yazılmaz; programdaki listede olmayan öğrencinin sayıları alınmaz.
 - Ölçü (Disiplin'den, Ertan: "gizliliği fazla ciddiye alıyorsun, çok kasma"): kullanıcıya fazladan adım getiren güvenlik önlemi eklenmez.
   Otomatik kilit varsayılan 30 dk (günde 20 dilekçe yazan idareci için; Ayarlar'dan kapatılabilir).
 - Yazdırılan PDF'ler (dilekçe, öğrenci belgesi, CSV) `Belgeler/<yıl>/` klasöründe **şifresiz** durur (yazdırmak için; Ayarlar'dan silinir).
@@ -78,9 +101,9 @@ ve LOGOS Disiplin'in (`../LOGOS DİSİPLİN/CLAUDE.md`) kuralları burada da ge�
   tatiller, MEB ara tatilleri; okulun kapalı günleri Ayarlar'dan), `eokul.py` (e-Okul PDF'leri; pdfplumber, 4 blok / sayfa, fotoğraf kırpma
   `FOTO_*` ölçüleri iki gerçek PDF'te ölçüldü), `ogrenci.py` (arama Türkçe harfsiz, veli adayları, elle ekleme denetimi), `izin.py` (dilekçe:
   günler, gruplar, cümle, uyarılar, denetim), `belge.py` (ReportLab: dilekçe PDF'i, öğrenci belgesi e-Okul düzeninde, yazdırma),
-  `istatistik.py`, `arayuz.html` (tek dosya; LOGOS teması; marka görseli gömülü), `fontlar/` (Liberation Sans, OFL).
+  `istatistik.py`, `devamsizlik.py` (e-Okul devamsızlık raporu, sınırlar, durum, mektup metinleri; mektubun PDF'i `belge.mektup`), `arayuz.html` (tek dosya; LOGOS teması; marka görseli gömülü), `fontlar/` (Liberation Sans, OFL).
 - `veri/tatiller.json` (Disiplin'den kopya; aynı dosya, yıl başına güncellenir).
-- `sinama/`: `kasa_sina`, `eokul_sina`, `izin_sina`, `api_sina` (unittest), `ui_duman.py` (Playwright, tarayıcı kipi, bütün akış),
+- `sinama/`: `kasa_sina`, `eokul_sina`, `izin_sina`, `api_sina`, `devamsizlik_sina` (unittest), `ui_duman.py` (Playwright, tarayıcı kipi, bütün akış), `ui_mektup.py` (devamsızlık mektubu),
   `eokul_ornek.py` (uydurma PDF'ler), `ui_ortak.py`. Her değişiklikten sonra koşulur (`sinama/README.md`).
 - `raporlar/`: `SURUM_1_0.md` (yol haritası ve sıra), `DENEYLER.md`, oturum raporları.
 - `paket/` (Disiplin'in kalıbı): `veli_izin.spec` (PyInstaller tek dosya `LOGOS-Veli-Izin.exe`; Windows'ta açılış görseli; **pypdfium2 pakette
@@ -93,7 +116,8 @@ ve LOGOS Disiplin'in (`../LOGOS DİSİPLİN/CLAUDE.md`) kuralları burada da ge�
   göremez; sonucu commit'in check-run'larından ve Releases'ten izler.
 
 ## Teknik notlar
-- Kasadaki veri `{okul, ayarlar, okul_logo, yil, yillar {yıl: {ogrenciler, siniflar, izinler, belgeler, sayac {izin, belge}, eokul}}, guvenlik, meta}`.
+- Kasadaki veri `{okul, ayarlar, okul_logo, yil, yillar {yıl: {ogrenciler, siniflar, izinler, belgeler, sayac {izin, belge, mektup}, eokul,
+  devamsizlik {rapor, ogrenciler {no: {donemler, toplam {sistem, karne}, basarisiz, tarih, saat}}}, mektuplar}}, guvenlik, meta}`.
   Öğrenci: `{no, ad, baba, anne, dogum, dogum_yeri, cinsiyet, velisi_kim, veli, sinif (şube anahtarı '9/A SAĞLIK HİZMETLERİ'), durum
   aktif|ayrildi, kaynak eokul|elle|eokul+elle, tc, foto (data URL)|None, foto_donus, veli_elle, dal, not_}`. Dilekçe: `{id, no, no_metni
   '2026-27/0001', tarih, ogrenci_no, ogrenci (o günkü kopya), veli {ad, yakinlik, yakinlik_aciklama, tc, tel, kayitli}, gunler {ISO: tam|once|
@@ -134,4 +158,5 @@ ve LOGOS Disiplin'in (`../LOGOS DİSİPLİN/CLAUDE.md`) kuralları burada da ge�
 - **Devamsızlık bölümü hep açık** (Ertan 09.12.2026: "görünür yap"): `details` değil `div.ek.dev-kutu` (sarı kutu); boş bırakılırsa dilekçeye
   yine girmez.
 - Çalıştırma: `python -m uygulama.ana` (pencere), `python -m uygulama.ana --tarayici 8767` (tarayıcı).
-- Sınama: `python -W ignore -m unittest sinama.kasa_sina sinama.eokul_sina sinama.izin_sina sinama.api_sina -v`, arayüz `python sinama/ui_duman.py [ekran_klasoru]`.
+- Sınama: `python -W ignore -m unittest sinama.kasa_sina sinama.eokul_sina sinama.izin_sina sinama.api_sina sinama.devamsizlik_sina -v`, arayüz
+  `python sinama/ui_duman.py [ekran_klasoru]` ve `python sinama/ui_mektup.py [ekran_klasoru]`.

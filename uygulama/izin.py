@@ -214,7 +214,9 @@ def duzelt(izin):
 
 def _devamsizlik(d):
     """İsteğe bağlı: dilekçe tarihi itibarıyla e-Okul'daki devamsızlık {'ozurlu': 4.5, 'ozursuz': 2} ya da None (Ertan 03.11.2026:
-    "dilekçenin yazıldığı gün itibarıyla özürlü ve özürsüz devamsızlık; bir nevi devamsızlık mektubu gibi"). Yarım gün 0,5."""
+    "dilekçenin yazıldığı gün itibarıyla özürlü ve özürsüz devamsızlık; bir nevi devamsızlık mektubu gibi"). Yarım gün 0,5.
+    'tarih' (ISO): sayılar e-Okul'un devamsızlık raporundan geldiyse raporun günü (Ertan 15.12.2026: "bu bilgi izin dilekçesi hazırlanırken
+    de kullanılabilir"); o zaman sayılar dilekçe tarihine değil raporun gününe aittir (devamsizlik_ozeti)."""
     if not isinstance(d, dict): return None
     out = {}
     for k in ('ozurlu', 'ozursuz'):
@@ -224,21 +226,26 @@ def _devamsizlik(d):
         except ValueError: raise Hata('Devamsızlık gün sayısı sayı olmalı (ör. 4,5).', 'devamsizlik')
         if n < 0 or n > 365 or (n * 2) != int(n * 2): raise Hata('Devamsızlık gün sayısı 0 ile 365 arasında, tam ya da buçuklu olmalı (ör. 4,5).', 'devamsizlik')
         out[k] = n
+    if out and d.get('tarih'):
+        try: out['tarih'] = _gun(d['tarih']).isoformat()
+        except (ValueError, TypeError): pass
     return out or None
 
 
 def devamsizlik_ozeti(izin, sinirlar=None):
     """Dilekçedeki devamsızlık bölümünün sayıları (belge, önizleme ve uyarılar aynı yerden). Girilmemişse None.
     Girilen sayılar dilekçe tarihindeki e-Okul kaydıdır: geçmiş günler zaten içindedir (yoklama her gün girilir). Bu dilekçenin dilekçe
-    tarihi ve sonrasındaki günleri (ileriye dönük kısım) henüz yoktur: 'eklenecek' onlar; izin özürlü sayılır."""
+    tarihi ve sonrasındaki günleri (ileriye dönük kısım) henüz yoktur: 'eklenecek' onlar; izin özürlü sayılır.
+    Sayılar e-Okul raporundan geldiyse (d['tarih']) rapor o günün sonunda alınmıştır: raporun gününden SONRAKİ günler eklenir."""
     d = izin.get('devamsizlik')
     if not d: return None
     s = sinirlar or {}
     ozurlu, ozursuz = float(d.get('ozurlu') or 0), float(d.get('ozursuz') or 0)
-    eklenecek = sum(gun_degeri(t) for k, t in (izin.get('gunler') or {}).items() if k >= izin['tarih'])
+    kaynak = d.get('tarih')
+    eklenecek = sum(gun_degeri(t) for k, t in (izin.get('gunler') or {}).items() if (k > kaynak if kaynak else k >= izin['tarih']))
     toplam_ = ozurlu + ozursuz; sonra = toplam_ + eklenecek
     so, st_ = s.get('ozursuz'), s.get('toplam')
-    return {'ozurlu': ozurlu, 'ozursuz': ozursuz, 'toplam': toplam_, 'eklenecek': eklenecek, 'sonra_ozurlu': ozurlu + eklenecek, 'sonra_toplam': sonra,
+    return {'ozurlu': ozurlu, 'ozursuz': ozursuz, 'toplam': toplam_, 'eklenecek': eklenecek, 'sonra_ozurlu': ozurlu + eklenecek, 'sonra_toplam': sonra, 'kaynak': kaynak,
             'sinir_ozursuz': so, 'sinir_toplam': st_, 'kalan_ozursuz': (so - ozursuz) if so else None, 'kalan_toplam': (st_ - sonra) if st_ else None}
 
 
@@ -273,7 +280,8 @@ def devamsizlik_metni(o, tarih):
         if yeter: cumle += f"; {ek}sınırlara kalan süre {', '.join(yeter)}dür"; ek = ''
         if asan: cumle += f"; {ek}{', '.join(asan)}"
         cumle = cumle[0].upper() + cumle[1:] + '.'
-    return {'baslik': f'Devamsızlık durumu ({tarih_uzun(tarih)} tarihi itibarıyla)', 'sutunlar': sutun, 'cumle': cumle,
+    bas = f"Devamsızlık durumu (e-Okul, {tarih_uzun(o['kaynak'])} tarihi itibarıyla)" if o.get('kaynak') else f'Devamsızlık durumu ({tarih_uzun(tarih)} tarihi itibarıyla)'
+    return {'baslik': bas, 'sutunlar': sutun, 'cumle': cumle,
             'onay': 'Velisi olarak öğrencimin yukarıdaki devamsızlık durumunu öğrendim.'}
 
 

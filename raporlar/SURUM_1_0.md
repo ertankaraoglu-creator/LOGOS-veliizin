@@ -27,6 +27,17 @@ Kapsam Ertan'ın (03.11.2026), sıra Claude'un; gerekçeler "Sıra" bölümünde
 - Fotoğraflar her aktarmada alınır, seçenek yok (Ertan 14:09). Devamsızlık bölümü hep açık (Ertan 14:14).
 - Görünüm Ders Dağıtım / Disiplin kart diline geçti; görsel taramadaki dört kusur düzeldi (D10).
 
+## 1.2.0 (15.12.2026, Ertan 20:27-20:43: "sol tarafta bir devamsızlık mektubu sekmesi"; yayın Ertan'ın "yayınla"sını bekliyor)
+- e-Okul "Öğrenci Devamsızlık Toplamları" (OOK08001R010, Tümü) PDF'i okunur (`uygulama/devamsizlik.py`; gerçek raporda 42 sayfa, 26 şube, 651
+  öğrenci, 17 başarısız: hepsi okundu, uyarı yok; D11). Kullanılan sayı "başarı durumunu etkileyen (karne)" sütunu (Ertan: "karne durumunu
+  etkileyen kısım önemli"); sisteme kayıtlı farklıysa mektupta not.
+- Devamsızlık mektubu: tek A4 (Ertan 20:32 "tek A4'te işi bitirmeliyiz"; uzun mektupta yazı küçülür, `belge._sigdir`), resmî ama özenli
+  (20:31), müdür yardımcısı imzası, veli adı / yakınlık / isteğe bağlı T.C., telefon, adres; "okudum, anladım"; imzalandığı tarih (20:27).
+  Siyah beyaz yazıcıda yazılar koyu (20:43; sınama `devamsizlik_sina` yazı renklerinin parlaklığını ölçer).
+- Yönetmelik metni mevzuat.gov.tr'deki güncel hâlden (md. 35, 36; 15.12.2026'da okundu): sınırlar md. 36/5-a ve özel durumlar 36/5-b.
+- Liste (sınırı aşan / yaklaşan), toplu mektup, Kayıtlar'da mektuplar; dilekçede e-Okul sayıları kendiliğinden (Ertan 20:29 "bu bilgi izin
+  dilekçesi hazırlanırken de kullanılabilir").
+
 ## Sıra
 1. **Okulda deneme (Ertan)**: gerçek PDF'lerle aktarma, bir günün dilekçeleri, yazıcıya doğrudan gönderme (Windows'ta `startfile(... 'print')`
    okulun PDF okuyucusuna bağlı; olmazsa "önce PDF açılsın" ayarı). Bulguları `raporlar/DENEYLER.md`'ye.
@@ -41,6 +52,8 @@ Kapsam Ertan'ın (03.11.2026), sıra Claude'un; gerekçeler "Sıra" bölümünde
    program adı; e-Okul'daki belge numarası biçimi.
 5. Dilekçe ince ayar: dilekçe cümlesinin okuldan okula farkı (Ayarlar'daki kalıp yeter mi), onay kutusu metni, logo yeri.
 6. İstatistik: sene sonu PDF raporu (Disiplin'deki `yil_sonu` gibi), aylık grafikler.
+9. Site: /veli-izin sayfasına devamsızlık mektubu (görsel ve metin; `deneyler/site_ekran.py` uydurma okulla). 1.2.0 yayınıyla birlikte.
+10. Devamsızlık mektubu gerçek raporla okulda deneme: II. dönem satırları (rapor şu an yalnız I. dönemi taşıyor), nakil gelen öğrenci.
 7. Hakkında › açık kaynak listesi (Disiplin'deki `acik_kaynak.py`), sürüm notları, kurulumda `AppCopyright`.
 8. Mac paketi.
 

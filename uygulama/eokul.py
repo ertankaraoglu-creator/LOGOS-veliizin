@@ -17,10 +17,12 @@ Gerçek e-Okul PDF'i depoya girmez; sınama `sinama/eokul_ornek.py`'nin uydurma 
 import base64, datetime, io, os, re, unicodedata
 
 TURLER = {'genel': 'Genel öğrenci listesi', 'kimlik': 'Kimlik bilgili öğrenci listesi', 'sube': 'Sınıf listesi',
-          'yaptirim': 'Yaptırım listesi', 'ozel': 'Özel eğitim gereksinimli öğrenci listesi', 'kunye': 'Künye defteri'}
+          'yaptirim': 'Yaptırım listesi', 'ozel': 'Özel eğitim gereksinimli öğrenci listesi', 'kunye': 'Künye defteri',
+          'devamsizlik': 'Öğrenci devamsızlık toplamları'}
 KULLANILMAYAN = {'sube': 'Sınıf listesinde veli ve doğum bilgisi yok; Genel Öğrenci Listesi yeterli',
                  'yaptirim': 'Disiplin bilgisi; bu programda kullanılmaz', 'ozel': 'Bu programda kullanılmaz',
-                 'kunye': 'Nüfus kaydı; bu programda kullanılmaz'}
+                 'kunye': 'Nüfus kaydı; bu programda kullanılmaz',
+                 'devamsizlik': 'Devamsızlık raporu: Devamsızlık mektubu sayfasından aktarılır'}
 TARIH = re.compile(r'^(\d{2})/(\d{2})/(\d{4})$')
 SUBE_BASLIK = re.compile(r'^(?:(?P<prog>[A-ZÇĞİÖŞÜ]{2,6})\s*-\s*)?(?P<sev>\d{1,2})\.\s*Sınıf\s*/\s*(?P<sube>[A-ZÇĞİÖŞÜ0-9]{1,3})\s*Şubesi'
                          r'\s*(?P<alan>.*?)\s*(?P<y1>\d{4})\s*-\s*(?P<y2>\d{4})\s*(?P<donem>I{1,3})\.\s*Dönem\s*$')
@@ -83,6 +85,7 @@ def _ac(yol):
 def tur_bul(pdf):
     """İlk sayfanın yazısından rapor türü ya da None."""
     m = anahtar(pdf.pages[0].extract_text(x_tolerance=1.5) or '') if pdf.pages else ''
+    if 'ÖĞRENCİDEVAMSIZLIKTOPLAMLARI' in m: return 'devamsizlik'          # devamsizlik.py okur (Devamsızlık mektubu sayfası)
     if 'YAPTIRIMLİSTESİ' in m: return 'yaptirim'
     if 'ÖZELEĞİTİMGEREKSİNİMLİ' in m: return 'ozel'
     if 'ÖĞRENCİKÜNYEDEFTERİ' in m: return 'kunye'
