@@ -17,6 +17,13 @@ Tarih, komut, süre, sonuç, öğrenilen. Gerçek veriyle yapılanlar yalnız sa
 - Sonuç: `eokul.oku` üçünü de 'genel', kimlik listesini 'kimlik' tanıdı; bütün alanlar beklenenle aynı; boş bırakılan fotoğraf None.
 - Öğrenilen: gerçek düzeni taklit için çerçeve dikdörtgeni şart (`_bloklar` önce dikdörtgenlere bakıyor).
 
+## D12 - 15.12.2026 - İkinci yayin itişi ilk sürümü yakalayamadı
+- `yayin`'e 54b3301 itildi (21:04); site görsellerini üretirken mektupta "T.C. kimlik no -" görüldü (telefon yazılmış, kimlik no boş), düzeltme
+  `yayin`'e yeniden itildi. İş akışında `cancel-in-progress` var, ama ilk koşu sürümü itişten 7 saniye önce açmıştı (18:04:27 / 18:04:34 UTC):
+  v1.2.0 düzeltmesiz yayınlandı, ikinci koşu "v1.2.0 zaten yayınlandı" diye durdu. Çözüm: 1.2.1 (21:10, iki paket).
+- Öğrenilen: `yayin`'e düzeltme itmeden önce `gh api …/releases` bakılır; sürüm açıldıysa numara artar. Sürümü bu oturum değiştiremez / silemez.
+- Search Console (15.12): /veli-izin "Taranan, şu anda dizine eklenmiş değil" (son tarama 7 Kasım); dizine ekleme yeniden istendi.
+
 ## D11 - 15.12.2026 - e-Okul "Öğrenci Devamsızlık Toplamları" (OOK08001R010) ve devamsızlık mektubu
 - Komut: pdfplumber ile kelimeler (x_tolerance 1.5), satırlar 3 pt tölerans; gerçek PDF yalnız bulutta, depo dışında (`/home/claude/gizli_dev`), sonuçlar
   yalnız sayıyla. `uygulama/devamsizlik.py` (`dosya_oku`) 42 sayfayı 1,2 sn'de okudu.

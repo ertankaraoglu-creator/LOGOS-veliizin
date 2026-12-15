@@ -20,6 +20,12 @@ renkli yazılar silik çıkmasın (20:43).
   adımları. Bütün takım geçti: birim 49, ui_duman, ui_mektup, kaynaktan duman.
 - Sürüm 1.2.0 (15.12.2026) ve sürüm notu hazır; yayın Ertan'ın "yayınla"sını bekliyor.
 
+## Yayın (Ertan 21:01 "harika görselleri de ekleyelim sitemize..yayına alalım")
+- v1.2.0 (21:04) ve v1.2.1 (21:10; mektupta boş kimlik no alanı, D12). İndirme `/indir/veli-izin` → v1.2.1.
+- Site: /veli-izin'de "Devamsızlık mektubu" bölümü (Yeni · Sürüm 1.2.0), iki ekran görüntüsü, kağıt örneği (kağıtlar üçlü), SSS'de rapor yolu
+  ve yönetmelik sorusu, başlık / açıklama / JSON-LD; ana sayfada "Yeni: Devamsızlık mektubu geldi". Görseller `site_ekran.py --mektup`
+  (uydurma okul). IndexNow 200; Search Console'da dizine ekleme istendi (sayfa "taranmış ama dizine eklenmemiş" görünüyordu).
+
 ## Açık
-- Yayın (Ertan'ın onayı) ve /veli-izin sayfasına devamsızlık mektubu bölümü (görsel + metin) yayınla birlikte.
 - Gerçek raporla okulda deneme; II. dönem satırları rapora girince yeniden bakılacak.
+- Search Console: /veli-izin birkaç gün sonra yeniden denetlenir (dizine girdi mi).

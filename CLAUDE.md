@@ -66,6 +66,7 @@ ve LOGOS Disiplin'in (`../LOGOS DİSİPLİN/CLAUDE.md`) kuralları burada da ge�
   yazılmaz). **Dilekçeye bağ** (Ertan 20:29 "bu bilgi izin dilekçesi hazırlanırken de kullanılabilir"): öğrenci seçilince devamsızlık bölümü
   rapordaki sayılarla dolar, `izin.devamsizlik.tarih` = raporun günü; dilekçede başlık "e-Okul, <gün> tarihi itibarıyla", raporun gününden
   **sonraki** izin günleri "bu izinle birlikte"ye eklenir; elle değiştirilince `tarih` düşer (eski kural: dilekçe tarihi ve sonrası).
+- Yayın: v1.2.0 / v1.2.1 (15.12.2026); sitede /veli-izin `#mektup` bölümü, görseller `deneyler/site_ekran.py <site> --mektup` (yalnız mektup görselleri).
 - Yönetmelik metni mevzuat.gov.tr'deki güncel hâlden (15.12.2026; md. 36/5-b son değişiklik RG 22/2/2025-32821). Yönetmelik değişirse
   `DV.hukumler`, `DV.DURUMLAR` ve sayfadaki metin güncellenir.
 
