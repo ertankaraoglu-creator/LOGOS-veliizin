@@ -114,7 +114,10 @@ def mektup_gorselleri(A, S, sayfa, ekran, gecici, al):
     """Devamsızlık mektubu (1.2.0): mektubun kağıdı (PDF'ten), mektup sayfasında liste ve form."""
     sayfa.click('aside button[data-sayfa=mektup]'); sayfa.wait_for_selector('#mkListe tbody tr')
     sayfa.wait_for_function("document.querySelectorAll('#mkListe tbody tr').length >= 3")
+    for no in ('902', '1002', '1103'): sayfa.check(f'#mkListe input[data-no="{no}"]')       # toplu mektup için seçilmiş üç öğrenci
+    sayfa.evaluate("document.getElementById('mkOgrKart').scrollIntoView({block: 'start'}); document.getElementById('sayfaAlan').scrollTop -= 14")
     al('veli-izin-mektup-liste')
+    sayfa.evaluate("MK_SEC.clear(); mkListeCiz(); document.getElementById('sayfaAlan').scrollTop = 0")
     sayfa.click('#mkListe tbody tr[data-no="902"]'); sayfa.wait_for_selector('#mkKalan:not([hidden])')
     sayfa.fill('#mkVTel', '05321234567'); sayfa.locator('#mkVTel').blur()
     sayfa.wait_for_function("document.getElementById('mkResim') && document.getElementById('mkResim').src.length > 1000")
