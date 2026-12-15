@@ -2,6 +2,9 @@
 "Deneme Mesleki ve Teknik Anadolu Lisesi", sinama/eokul_ornek.py'nin uydurma öğrencileri, uydurma logo ve idareci adları.
 
     python deneyler/site_ekran.py <LOGOS deposunun site klasörü>      # site/ekran/veli-izin-*.webp ve site/medya/veli-izin-paylas.jpg
+    python deneyler/site_ekran.py <site> --mektup                      # yalnız devamsızlık mektubu görselleri (1.2.0; ötekilere dokunmaz)
+
+Sitede /ekran/* bir hafta önbellekte durur: var olan bir görsel yeniden çekilirse adı değişmeli (CLAUDE.md).
 
 Ekranlar 1360 × 768 (Disiplin'inkiler gibi); belgeler PDF'ten çizilir. Gerekenler: playwright, pdftoppm (poppler), Pillow.
 """
@@ -86,6 +89,12 @@ def kur(S):
     for no in (902, 903):                                          # görüntüdeki kimlik numarası gerçek bir kişininki olamasın: herkesin bildiği deneme numarası
         g = A.ogrenci(no)['ogrenci']; g['tc'] = '10000000146'; assert not A.ogrenci_kaydet(g, no).get('hata')
     for no in [x['no'] for x in L[:5]]: A.ogrenci_belgesi(no, {'eksikleri_gordum': True}, yazdir=False)
+    # devamsızlık raporu (1.2.0): uydurma OOK08001R010; listede her durumdan öğrenci olsun
+    dy = os.path.join(k, 'devamsizlik.pdf')
+    EO.devamsizlik_raporu(dy, ('9A', '10B', 'AL'), n=10, okul=OKUL, yabanci=False, tarih=f"{isgunu.bugun().strftime('%d/%m/%Y')} 16:40:12",
+                          ozel={902: [8.5, 4, 8.5, 3], 904: [3, 23, 3, 22.5], 1002: [10, 6, 10, 5.5], 1103: [7.5, 2, 7.5, 2]})
+    A.devamsizlik_oku(dy); A.devamsizlik_aktar()
+    A.ayar_kaydet({'mektup_ad': MUDUR_YRD, 'mektup_unvan': 'Müdür Yardımcısı'})
     return A
 
 
@@ -101,10 +110,41 @@ def temizle(sayfa):
     sayfa.mouse.move(W - 5, H - 5); sayfa.wait_for_timeout(350)
 
 
-def main(site):
+def mektup_gorselleri(A, S, sayfa, ekran, gecici, al):
+    """Devamsızlık mektubu (1.2.0): mektubun kağıdı (PDF'ten), mektup sayfasında liste ve form."""
+    sayfa.click('aside button[data-sayfa=mektup]'); sayfa.wait_for_selector('#mkListe tbody tr')
+    sayfa.wait_for_function("document.querySelectorAll('#mkListe tbody tr').length >= 3")
+    al('veli-izin-mektup-liste')
+    sayfa.click('#mkListe tbody tr[data-no="902"]'); sayfa.wait_for_selector('#mkKalan:not([hidden])')
+    sayfa.fill('#mkVTel', '05321234567'); sayfa.locator('#mkVTel').blur()
+    sayfa.wait_for_function("document.getElementById('mkResim') && document.getElementById('mkResim').src.length > 1000")
+    once = sayfa.get_attribute('#mkResim', 'src'); sayfa.wait_for_timeout(700)
+    sayfa.evaluate("document.getElementById('sayfaAlan').scrollTop = 0"); al('veli-izin-mektup')
+
+
+def mektup_kagidi(A, ekran, gecici):
+    o = A.ogrenci(902)['ogrenci']; a = o['veli_adaylari'][0]
+    r = A.mektup_kaydet({'ogrenci_no': 902, 'veli': {'ad': a['ad'], 'yakinlik': a['yakinlik'] if a['yakinlik'] in ('Anne', 'Baba', 'Vasi') else 'Diğer',
+                                                     'yakinlik_aciklama': '' if a['yakinlik'] in ('Anne', 'Baba', 'Vasi') else 'teyzesi', 'tel': '0532 123 45 67',
+                                                     'adres': 'Çınar Mah. Okul Sok. No: 5 Konak / İzmir'}, 'imza_tarihi_yaz': True}, yazdir=False)
+    subprocess.run(['pdftoppm', '-r', '150', '-png', '-singlefile', r['pdf'], os.path.join(gecici, 'veli-izin-mektup-kagit')], check=True)
+    print('veli-izin-mektup-kagit', webp(os.path.join(gecici, 'veli-izin-mektup-kagit.png'), os.path.join(ekran, 'veli-izin-mektup-kagit.webp'), 1000))
+
+
+def main(site, yalniz=None):
     ekran = os.path.join(site, 'ekran'); medya = os.path.join(site, 'medya'); gecici = tempfile.mkdtemp(prefix='lv-site-')
     from playwright.sync_api import sync_playwright
     S = U.Sunucu(); A = kur(S)
+    mektup_kagidi(A, ekran, gecici)
+    if yalniz == 'mektup':
+        with S, sync_playwright() as pw:
+            b_ = pw.chromium.launch(args=['--lang=tr-TR'], env=dict(os.environ, LANG='tr_TR.UTF-8', LANGUAGE='tr'))
+            sayfa = b_.new_context(viewport={'width': W, 'height': H}, locale='tr-TR', device_scale_factor=1).new_page()
+            sayfa.goto(S.adres); U.kilit_ac(sayfa)
+            def al(ad):
+                temizle(sayfa); p = os.path.join(gecici, ad + '.png'); sayfa.screenshot(path=p); print(ad, webp(p, os.path.join(ekran, ad + '.webp')))
+            mektup_gorselleri(A, S, sayfa, ekran, gecici, al); b_.close()
+        return
     # belgelerin görüntüsü: bir dilekçe (devamsızlıklı, ileriye dönük gün de) ve bir öğrenci belgesi
     from uygulama import isgunu
     bugun = isgunu.bugun(); ileri = [d for d in okul_gunleri(bugun.isoformat(), (bugun + datetime.timedelta(days=14)).isoformat()) if d > bugun][:2]
@@ -150,6 +190,7 @@ def main(site):
         sayfa.evaluate("document.getElementById('eoYollar').hidden = true")
         sayfa.click('#ogTablo tbody tr:has-text("902")'); sayfa.wait_for_selector('#opAd'); al('veli-izin-ogrenci')
         sayfa.keyboard.press('Escape')
+        mektup_gorselleri(A, S, sayfa, ekran, gecici, al)
         b_.close()
     paylas(os.path.join(ekran, 'veli-izin-dilekce.webp'), os.path.join(medya, 'veli-izin-paylas.jpg'))
 
@@ -175,4 +216,5 @@ def paylas(ekran_yolu, yol):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1] if len(sys.argv) > 1 else os.path.join(KOK, '..', 'logos', 'site'))
+    arg = [x for x in sys.argv[1:] if not x.startswith('--')]
+    main(arg[0] if arg else os.path.join(KOK, '..', 'logos', 'site'), 'mektup' if '--mektup' in sys.argv else None)

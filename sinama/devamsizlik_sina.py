@@ -120,6 +120,9 @@ class Mektup(unittest.TestCase):
         self.assertIn('10000000146', t); self.assertIn('Bornova', t); self.assertIn('aşıldı (47,5 gün)', t); self.assertIn('.... / .... / 20....', t)
         self.assertIn('toplam 60 gün', t); self.assertIn('sigorta', t)
         b = io.BytesIO(); BL.mektup(b, okul, {}, L[1]); self.assertTrue(BL.pdf_resmi(b.getvalue()).startswith('data:image/png;base64,'))
+        M = self._M(2, 1); M['veli'] = dict(M['veli'], tel='0532 123 45 67')                      # yalnız telefon: kimlik no satırı "-" basılmaz
+        y2 = os.path.join(self.d, 'tel.pdf'); BL.mektup(y2, okul, {}, M); t2 = pdf_metni(y2)
+        self.assertIn('Cep telefonu 0532 123 45 67', t2); self.assertNotIn('T.C. kimlik no', t2)
 
 
 class ApiMektup(unittest.TestCase):

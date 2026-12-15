@@ -134,10 +134,11 @@ def devamsizliklar(sinif, n=10, tohum=1):
     return out
 
 
-def devamsizlik_raporu(yol, siniflar=('9A', '10B'), n=10, tohum=1, okul=None, sayfa_alti=760, tarih='15/12/2026 20:20:58', yabanci=True):
+def devamsizlik_raporu(yol, siniflar=('9A', '10B'), n=10, tohum=1, okul=None, sayfa_alti=760, tarih='15/12/2026 20:20:58', yabanci=True, ozel=None):
     """OOK08001R010 Öğrenci Devamsızlık Toplamları (uygulama/devamsizlik.py'nin okuduğu düzen; konumlar gerçek rapordan). sayfa_alti:
     satırların indiği en alt nokta (küçük verilirse öğrenci satırları sayfa sonunda bölünür). 9A'nın beşinci öğrencisinin adı sarılır
-    (soyadı Toplamlar satırında). yabanci: listede olmayan bir öğrenci (no 999) eklenir. Dönüş: {no: {ad, sistem, karne, basarisiz}}."""
+    (soyadı Toplamlar satırında). yabanci: listede olmayan bir öğrenci (no 999) eklenir. ozel: {no: [s_oz, s_ozl, k_oz, k_ozl]} I. dönemi değiştirir
+    (site görselleri). Dönüş: {no: {ad, sistem, karne, basarisiz}}."""
     from reportlab.pdfgen import canvas
     from uygulama import eokul as E
     _font(); okul = okul or OKUL; c = canvas.Canvas(yol, pagesize=(595.3, 841.9)); H = 841.9; sayfa_no = [0]; beklenen = {}
@@ -176,6 +177,8 @@ def devamsizlik_raporu(yol, siniflar=('9A', '10B'), n=10, tohum=1, okul=None, sa
 
     for sinif in siniflar:
         t = basla(sinif); D = devamsizliklar(sinif, n, tohum); L = list(ogrenciler(sinif, n, tohum))
+        for no, x in (ozel or {}).items():
+            if no in D: D[no]['d1'] = list(x)
         if yabanci and sinif == siniflar[-1]: L.append({'no': 999, 'ad': 'LİSTEDE OLMAYAN ÖĞRENCİ'}); D[999] = {'d1': [1.0, 0, 1.0, 0], 'd2': None}
         for i, o in enumerate(L):
             d = D[o['no']]; ds = [('I.Dönem', d['d1'])] + ([('II.Dönem', d['d2'])] if d['d2'] else [])

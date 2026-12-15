@@ -360,7 +360,9 @@ def _mektup_akisi(okul, ayarlar, M, logo, G, k=1.0):
     nokta = '<font color="#9ca3af">' + '.' * 34 + '</font>'
     ad = (f'<b>{e(v["ad"])}</b>' if v.get('ad') else nokta) + f' <font color="#1f2937">(öğrencinin {e(v["yakinlik"])})</font>'
     F = [[et('Adı soyadı'), de(ad), '', '']]; tam = [0]                      # tam: dört sütuna yayılan satırlar
-    if v.get('tc') or v.get('tel'): F.append([et('T.C. kimlik no'), de(e(v.get('tc') or '-')), et('Cep telefonu'), de(e(v.get('tel') or '-'))])
+    if v.get('tc') and v.get('tel'): F.append([et('T.C. kimlik no'), de(e(v['tc'])), et('Cep telefonu'), de(e(v['tel']))])
+    elif v.get('tc') or v.get('tel'):                                       # yalnız biri yazıldıysa boş alan ("-") basılmaz
+        tam.append(len(F)); F.append([et('T.C. kimlik no' if v.get('tc') else 'Cep telefonu'), de(e(v.get('tc') or v.get('tel'))), '', ''])
     if v.get('adres'): tam.append(len(F)); F.append([et('Adres'), de(e(v['adres'])), '', ''])
     F.append([et('Tarih'), de(e(IZ.tarih_kisa(M['imza_tarihi'])) if M.get('imza_tarihi') else '<font color="#4b5563">.... / .... / 20....</font>'), et('İmza'), de('')])
     alanlar = Table(F, colWidths=[GV * .21, GV * .3, GV * .19, GV * .3])
