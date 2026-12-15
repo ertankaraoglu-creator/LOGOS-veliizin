@@ -1,3 +1,8 @@
+## LOGOS Veli İzin 1.2.1 (15.12.2026)
+
+- Devamsızlık mektubunda velinin yalnız telefonu (ya da yalnız kimlik numarası) yazıldığında boş kalan alana "-" basılmıyor; yazılan bilgi
+  tek satırda durur.
+
 ## LOGOS Veli İzin 1.2.0 (15.12.2026)
 
 - Yeni sekme: **Devamsızlık mektubu**. e-Okul'un "Öğrenci Devamsızlık Toplamları" raporunu (e-Okul › Ortaöğretim Kurum İşlemleri ›

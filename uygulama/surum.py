@@ -4,7 +4,7 @@ Kasa dosyasının meta.uygulama'sı, arayüzdeki sürüm yazısı ve paketin ad�
 """
 AD = 'LOGOS Veli İzin'
 TAM_AD = 'LOGOS Veli İzin Dilekçesi'
-SURUM = '1.2.0'
+SURUM = '1.2.1'
 TARIH = '15.12.2026'
 GELISTIRICI = 'Ertan Karaoğlu'
 TELIF = '© 2026 Ertan Karaoğlu'
